@@ -57,7 +57,9 @@ const analyzeWithAI = async (text) => {
       messages: [
         {
           role: 'system',
-          content: `Analyze the sentiment of a chat message. Return JSON only:
+          content: `Analyze the sentiment of a chat message.
+You MUST respond with ONLY a single valid JSON object, with no markdown, no code fences, and no additional text.
+The JSON format is:
 {"mood": "curious|neutral|positive|negative", "stance": "agree|neutral|disagree"}
 Mood reflects emotional tone. Stance reflects agreement/disagreement with discussion topic.`
         },
@@ -70,7 +72,17 @@ Mood reflects emotional tone. Stance reflects agreement/disagreement with discus
       temperature: 0.1
     });
     
-    const content = response.choices[0]?.message?.content?.trim();
+    let content = response.choices[0]?.message?.content?.trim();
+    
+    // Handle accidental markdown fences like ```json ... ```
+    if (content && content.startsWith('```')) {
+      const firstBrace = content.indexOf('{');
+      const lastBrace = content.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+        content = content.slice(firstBrace, lastBrace + 1).trim();
+      }
+    }
+    
     const parsed = JSON.parse(content);
     
     if (parsed.mood && parsed.stance) {
