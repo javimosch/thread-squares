@@ -19,7 +19,10 @@ createApp({
     let eventSource = null;
     let canvasCtx = null;
 
-    const roomId = new URLSearchParams(window.location.search).get('id');
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomId = urlParams.get('id');
+    const spectateMode = urlParams.get('spectate') === '1';
+    const isSpectating = ref(spectateMode);
 
     const formatTime = (date) => {
       return new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -76,6 +79,27 @@ createApp({
       }
     };
 
+    const spectateRoom = async () => {
+      try {
+        const res = await fetch(`/api/rooms/${roomId}/spectate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include'
+        });
+        
+        if (!res.ok) {
+          throw new Error('Failed to spectate room');
+        }
+        
+        const data = await res.json();
+        odId.value = data.odId;
+        mode.value = 'spectator';
+        isSpectating.value = true;
+      } catch (err) {
+        console.error('Failed to spectate room:', err);
+      }
+    };
+
     const joinRoom = async () => {
       try {
         const res = await fetch(`/api/rooms/${roomId}/join`, {
@@ -92,9 +116,17 @@ createApp({
         nickname.value = data.nickname;
         mode.value = data.mode;
         odId.value = data.odId;
+        isSpectating.value = false;
       } catch (err) {
         console.error('Failed to join room:', err);
         error.value = 'Failed to join room';
+      }
+    };
+
+    const joinAsParticipant = async () => {
+      await joinRoom();
+      if (nickname.value) {
+        await activate();
       }
     };
 
@@ -288,8 +320,14 @@ createApp({
       await loadRoom();
       
       if (room.value) {
+        // If spectate mode, just spectate, otherwise join
+        if (spectateMode) {
+          await spectateRoom();
+        } else {
+          await joinRoom();
+        }
+        
         await Promise.all([
-          joinRoom(),
           loadMessages(),
           loadConsensus()
         ]);
@@ -319,6 +357,7 @@ createApp({
       consensus,
       nickname,
       mode,
+      isSpectating,
       newMessage,
       error,
       sending,
@@ -328,7 +367,8 @@ createApp({
       formatTime,
       getBubbleClass,
       activate,
-      sendMessage
+      sendMessage,
+      joinAsParticipant
     };
   }
 }).mount('#app');

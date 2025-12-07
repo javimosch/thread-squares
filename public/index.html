@@ -17,23 +17,81 @@
         <p class="text-base-content/70">Anonymous ephemeral rooms with live consensus</p>
       </div>
 
+      <!-- Happening Now Section -->
+      <div class="card bg-base-100 shadow-xl mb-8" v-if="feed.length > 0">
+        <div class="card-body">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="card-title">
+              <span class="relative flex h-3 w-3 mr-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-success"></span>
+              </span>
+              Happening Now
+            </h2>
+            <button @click="loadFeed" class="btn btn-ghost btn-sm">Refresh</button>
+          </div>
+          
+          <div class="space-y-3">
+            <div 
+              v-for="room in feed" 
+              :key="room.id"
+              class="card bg-gradient-to-r from-base-200 to-base-300 hover:from-base-300 hover:to-base-200 transition-all cursor-pointer"
+            >
+              <div class="card-body py-4">
+                <div class="flex justify-between items-start">
+                  <div class="flex-1">
+                    <h3 class="font-semibold text-lg">{{ room.topic }}</h3>
+                    <p class="text-sm text-base-content/60 mt-1" v-if="room.lastMessagePreview">
+                      "{{ room.lastMessagePreview }}..."
+                    </p>
+                    <div class="flex gap-2 mt-2 flex-wrap">
+                      <span class="badge badge-sm badge-primary">{{ room.onlineCount }} humans</span>
+                      <span class="badge badge-sm badge-secondary" v-if="room.botCount">{{ room.botCount }} bots</span>
+                      <span class="badge badge-sm badge-ghost" v-if="room.spectatorCount">{{ room.spectatorCount }} watching</span>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-2">
+                    <a :href="'/room?id=' + room.id + '&spectate=1'" class="btn btn-sm btn-outline">Watch</a>
+                    <a :href="'/room?id=' + room.id" class="btn btn-sm btn-primary">Join</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Create Room Card -->
       <div class="card bg-base-100 shadow-xl mb-8">
         <div class="card-body">
           <h2 class="card-title">Create a Room</h2>
-          <form @submit.prevent="createRoom" class="flex gap-3">
-            <input 
-              v-model="newTopic" 
-              type="text" 
-              placeholder="Enter a discussion topic..." 
-              class="input input-bordered flex-1"
-              maxlength="100"
-              required
-            >
-            <button type="submit" class="btn btn-primary" :disabled="creating">
-              <span v-if="creating" class="loading loading-spinner loading-sm"></span>
-              <span v-else>Create</span>
-            </button>
+          <form @submit.prevent="createRoom" class="space-y-4">
+            <div class="flex gap-3">
+              <input 
+                v-model="newTopic" 
+                type="text" 
+                placeholder="Enter a discussion topic..." 
+                class="input input-bordered flex-1"
+                maxlength="100"
+                required
+              >
+              <button type="submit" class="btn btn-primary" :disabled="creating">
+                <span v-if="creating" class="loading loading-spinner loading-sm"></span>
+                <span v-else>Create</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-4">
+              <label class="label cursor-pointer gap-2">
+                <input type="radio" v-model="visibility" value="unlisted" class="radio radio-sm" />
+                <span class="label-text">Unlisted</span>
+                <span class="text-xs text-base-content/50">(link only)</span>
+              </label>
+              <label class="label cursor-pointer gap-2">
+                <input type="radio" v-model="visibility" value="public" class="radio radio-sm radio-primary" />
+                <span class="label-text">Public</span>
+                <span class="text-xs text-base-content/50">(visible + bots join)</span>
+              </label>
+            </div>
           </form>
         </div>
       </div>

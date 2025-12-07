@@ -6,19 +6,25 @@ const nanoid = customAlphabet('abcdefghijklmnopqrstuvwxyz0123456789', 6);
 
 // In-memory participant store
 const participants = {};
+// In-memory spectator store (just count per room)
+const spectators = {};
 
-const createRoom = async (topic) => {
+const createRoom = async (topic, visibility = 'unlisted') => {
   const roomId = nanoid();
   
   const room = new Room({
     _id: roomId,
     topic: topic.trim().slice(0, 100),
     active: true,
-    onlineCount: 0
+    visibility,
+    onlineCount: 0,
+    spectatorCount: 0,
+    bots: []
   });
   
   await room.save();
   participants[roomId] = {};
+  spectators[roomId] = new Set();
   
   return room;
 };
@@ -32,7 +38,10 @@ const getActiveRooms = async () => {
   return rooms.map(r => ({
     id: r._id,
     topic: r.topic,
+    visibility: r.visibility || 'unlisted',
     onlineCount: r.onlineCount,
+    spectatorCount: r.spectatorCount || 0,
+    botCount: r.bots?.length || 0,
     createdAt: r.createdAt
   }));
 };
@@ -44,7 +53,11 @@ const getRoom = async (roomId) => {
   return {
     id: room._id,
     topic: room.topic,
+    visibility: room.visibility || 'unlisted',
     onlineCount: room.onlineCount,
+    spectatorCount: room.spectatorCount || 0,
+    bots: room.bots || [],
+    lastMessagePreview: room.lastMessagePreview || '',
     createdAt: room.createdAt,
     lastActivityAt: room.lastActivityAt
   };
@@ -137,13 +150,46 @@ const expireInactiveRooms = async (inactiveMinutes = 30) => {
   return expiredRooms.length;
 };
 
+// Spectator management
+const addSpectator = async (roomId, odId) => {
+  const room = await Room.findById(roomId);
+  if (!room || !room.active) return null;
+  
+  if (!spectators[roomId]) {
+    spectators[roomId] = new Set();
+  }
+  
+  spectators[roomId].add(odId);
+  room.spectatorCount = spectators[roomId].size;
+  await room.save();
+  
+  return { spectating: true, roomId };
+};
+
+const removeSpectator = async (roomId, odId) => {
+  if (spectators[roomId]) {
+    spectators[roomId].delete(odId);
+    const room = await Room.findById(roomId);
+    if (room) {
+      room.spectatorCount = spectators[roomId].size;
+      await room.save();
+    }
+  }
+};
+
+const getSpectatorCount = (roomId) => {
+  return spectators[roomId]?.size || 0;
+};
+
 // Initialize participants from DB on startup
 const initializeParticipants = async () => {
   const activeRooms = await Room.find({ active: true });
   for (const room of activeRooms) {
     participants[room._id] = {};
-    // Reset online count since server restarted
+    spectators[room._id] = new Set();
+    // Reset counts since server restarted
     room.onlineCount = 0;
+    room.spectatorCount = 0;
     await room.save();
   }
   console.log(`Initialized ${activeRooms.length} active rooms`);
@@ -160,5 +206,8 @@ module.exports = {
   getRoomParticipants,
   updateActivity,
   expireInactiveRooms,
-  initializeParticipants
+  initializeParticipants,
+  addSpectator,
+  removeSpectator,
+  getSpectatorCount
 };

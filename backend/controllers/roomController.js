@@ -1,5 +1,6 @@
 const roomService = require('../services/roomService');
 const { broadcastToRoom } = require('./sseController');
+const { autoAssignBotsToRoom, getBotsInRoom } = require('../services/botService');
 
 const listRooms = async (req, res, next) => {
   try {
@@ -12,7 +13,7 @@ const listRooms = async (req, res, next) => {
 
 const createRoom = async (req, res, next) => {
   try {
-    const { topic } = req.body;
+    const { topic, visibility = 'unlisted' } = req.body;
     
     if (!topic || typeof topic !== 'string' || topic.trim().length === 0) {
       return res.status(400).json({ error: 'Topic is required' });
@@ -22,11 +23,24 @@ const createRoom = async (req, res, next) => {
       return res.status(400).json({ error: 'Topic must be 100 characters or less' });
     }
     
-    const room = await roomService.createRoom(topic);
+    if (!['public', 'unlisted'].includes(visibility)) {
+      return res.status(400).json({ error: 'Invalid visibility' });
+    }
+    
+    const room = await roomService.createRoom(topic, visibility);
+    
+    // Auto-assign bots to public rooms
+    let assignedBots = [];
+    if (visibility === 'public') {
+      const botCount = parseInt(process.env.BOT_AUTO_ASSIGN_COUNT) || 2;
+      assignedBots = await autoAssignBotsToRoom(room._id, botCount);
+    }
     
     res.status(201).json({
       id: room._id,
       topic: room.topic,
+      visibility: room.visibility,
+      bots: assignedBots.map(b => ({ id: b._id, name: b.name })),
       createdAt: room.createdAt
     });
   } catch (error) {
@@ -44,12 +58,18 @@ const getRoom = async (req, res, next) => {
     }
     
     const participants = roomService.getRoomParticipants(id);
+    const bots = await getBotsInRoom(id);
     
     res.json({
       ...room,
       participants: participants.map(p => ({
         nickname: p.nickname,
         mode: p.mode
+      })),
+      bots: bots.map(b => ({
+        id: b._id,
+        name: b.name,
+        persona: b.persona
       }))
     });
   } catch (error) {
@@ -138,11 +158,38 @@ const leaveRoom = async (req, res, next) => {
   }
 };
 
+const spectateRoom = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const odId = req.cookies?.odId || `spectator_${Date.now()}_${Math.random().toString(36).slice(2)}`;
+    
+    const result = await roomService.addSpectator(id, odId);
+    
+    if (!result) {
+      return res.status(404).json({ error: 'Room not found' });
+    }
+    
+    res.cookie('odId', odId, {
+      httpOnly: true,
+      maxAge: 24 * 60 * 60 * 1000
+    });
+    
+    res.json({
+      odId,
+      mode: 'spectator',
+      spectating: true
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   listRooms,
   createRoom,
   getRoom,
   joinRoom,
   activateParticipant,
-  leaveRoom
+  leaveRoom,
+  spectateRoom
 };

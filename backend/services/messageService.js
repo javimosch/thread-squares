@@ -37,6 +37,7 @@ const createMessage = async (roomId, nickname, content) => {
     content: message.content,
     mood: message.mood,
     stance: message.stance,
+    isBot: message.isBot || false,
     createdAt: message.createdAt
   };
 };
@@ -60,6 +61,7 @@ const getMessages = async (roomId, limit = 50, after = null) => {
     content: m.content,
     mood: m.mood,
     stance: m.stance,
+    isBot: m.isBot || false,
     createdAt: m.createdAt
   }));
 };

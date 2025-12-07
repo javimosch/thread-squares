@@ -3,11 +3,23 @@ const { createApp, ref, onMounted } = Vue;
 createApp({
   setup() {
     const rooms = ref([]);
+    const feed = ref([]);
     const loading = ref(true);
     const creating = ref(false);
     const newTopic = ref('');
+    const visibility = ref('unlisted');
     const roomCode = ref('');
     const error = ref('');
+
+    const loadFeed = async () => {
+      try {
+        const res = await fetch('/api/feed');
+        const data = await res.json();
+        feed.value = data.rooms || [];
+      } catch (err) {
+        console.error('Failed to load feed:', err);
+      }
+    };
 
     const loadRooms = async () => {
       loading.value = true;
@@ -31,7 +43,10 @@ createApp({
         const res = await fetch('/api/rooms', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ topic: newTopic.value.trim() })
+          body: JSON.stringify({ 
+            topic: newTopic.value.trim(),
+            visibility: visibility.value
+          })
         });
         
         if (!res.ok) {
@@ -56,18 +71,23 @@ createApp({
     };
 
     onMounted(() => {
+      loadFeed();
       loadRooms();
-      // Auto-refresh every 30 seconds
+      // Auto-refresh
+      setInterval(loadFeed, 15000);
       setInterval(loadRooms, 30000);
     });
 
     return {
       rooms,
+      feed,
       loading,
       creating,
       newTopic,
+      visibility,
       roomCode,
       error,
+      loadFeed,
       loadRooms,
       createRoom,
       joinByCode

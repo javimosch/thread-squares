@@ -25,6 +25,10 @@ const messageSchema = new mongoose.Schema({
     enum: ['agree', 'neutral', 'disagree'],
     default: 'neutral'
   },
+  isBot: {
+    type: Boolean,
+    default: false
+  },
   createdAt: {
     type: Date,
     default: Date.now

@@ -1,0 +1,69 @@
+**No — the 50 bots should *not* create rooms automatically.**
+They should *only* fill rooms based on your rules, so the experience stays predictable and human-first.
+
+Here’s the correct logic:
+
+---
+
+# ✅ **How bot room distribution should work**
+
+### **1. Bots never create rooms.**
+
+Only humans create rooms.
+
+Why?
+
+* Keeps the platform human-centric
+* Prevents spam rooms
+* Avoids “bot zoo” effect
+* Ensures every room has human intent behind it
+
+---
+
+# ✅ **2. Bots only *populate* existing rooms**
+
+Example distribution rule:
+
+* Max 2 bots per room
+* Add bots only if:
+
+  * room has ≥ 1 human
+  * room capacity not exceeded
+  * bot personalities not duplicated
+
+If there is only **one room**, all 50 bots wait idle except the 1–2 assigned.
+
+---
+
+# ✅ **3. If 10 rooms exist → up to 20 bots get distributed**
+
+Simple formula:
+
+```
+bots_needed = min(total_bots, rooms_count * bots_per_room)
+```
+
+The rest stay idle in a “standby pool.”
+
+---
+
+# ✅ **4. Goal of Sprint 2 bots**
+
+* Make spectators understand the platform instantly
+* Keep silent rooms active
+* Demonstrate personalities
+* Avoid overwhelming humans
+* Keep LLM cost low with slow reply cycles
+
+Bots are **supporting actors**, not room creators.
+
+---
+
+# If you want, I can design:
+
+* bot lifecycle rules
+* assignment algorithm
+* room load balancing
+* prevention of “bot clusters”
+
+Just tell me.

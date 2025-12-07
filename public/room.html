@@ -16,6 +16,14 @@
       border: 1px solid hsl(var(--bc) / 0.2);
       border-radius: 0.5rem;
     }
+    .bot-message {
+      border-left: 3px solid hsl(var(--s));
+      opacity: 0.9;
+    }
+    .bot-badge {
+      font-size: 0.65rem;
+      padding: 0.1rem 0.3rem;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-base-200">
@@ -47,6 +55,8 @@
             <p class="text-sm text-base-content/50">
               Code: <span class="font-mono text-primary">{{ room.id }}</span>
               • {{ room.onlineCount }} online
+              <span v-if="room.spectatorCount"> • {{ room.spectatorCount }} watching</span>
+              <span v-if="room.bots && room.bots.length"> • {{ room.bots.length }} bots</span>
             </p>
           </div>
         </div>
@@ -75,10 +85,11 @@
                   v-for="msg in messages" 
                   :key="msg.id"
                   class="chat"
-                  :class="msg.nickname === nickname ? 'chat-end' : 'chat-start'"
+                  :class="[msg.nickname === nickname ? 'chat-end' : 'chat-start', msg.isBot ? 'bot-message' : '']"
                 >
                   <div class="chat-header mb-1">
                     <span class="font-medium">{{ msg.nickname }}</span>
+                    <span v-if="msg.isBot" class="badge badge-secondary bot-badge ml-1">BOT</span>
                     <time class="text-xs opacity-50 ml-2">{{ formatTime(msg.createdAt) }}</time>
                   </div>
                   <div 
@@ -93,8 +104,15 @@
                 </div>
               </div>
 
+              <!-- Spectator Banner -->
+              <div v-if="isSpectating && !nickname" class="alert alert-warning mt-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                <span>Viewing as Spectator</span>
+                <button @click="joinAsParticipant" class="btn btn-sm btn-primary">Join Room</button>
+              </div>
+
               <!-- Input -->
-              <div v-if="mode === 'spectator'" class="mt-4">
+              <div v-else-if="mode === 'spectator'" class="mt-4">
                 <button @click="activate" class="btn btn-primary w-full" :disabled="activating">
                   <span v-if="activating" class="loading loading-spinner loading-sm"></span>
                   <span v-else>Join as Participant</span>
@@ -169,6 +187,18 @@
                   <span class="badge badge-info badge-sm">?{{ consensus.distribution.mood?.curious || 0 }}</span>
                   <span class="badge badge-ghost badge-sm">○{{ consensus.distribution.mood?.neutral || 0 }}</span>
                   <span class="badge badge-error badge-sm">-{{ consensus.distribution.mood?.negative || 0 }}</span>
+                </div>
+              </div>
+
+              <!-- Bots in Room -->
+              <div class="mt-4" v-if="room.bots && room.bots.length > 0">
+                <h3 class="font-medium text-sm mb-2">AI Participants</h3>
+                <div class="space-y-1">
+                  <div v-for="bot in room.bots" :key="bot.id" class="flex items-center gap-2 text-sm">
+                    <span class="badge badge-secondary badge-xs">BOT</span>
+                    <span>{{ bot.name }}</span>
+                    <span class="text-xs text-base-content/50" v-if="bot.persona">{{ bot.persona.tone }}</span>
+                  </div>
                 </div>
               </div>
             </div>

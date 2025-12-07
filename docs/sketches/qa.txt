@@ -1,0 +1,369 @@
+Absolutely. I can generate a **comprehensive Q/A of 100 questions** based on the **current Sprint 1 + Sprint 2 scopes**, covering architecture, frontend, backend, data models, AI bots, consensus map, user flows, edge cases, deployment, and testing. To keep it organized, I’ll structure it by **topic categories**.
+
+---
+
+# **Sprint 1 & 2 — 100 Q/A**
+
+---
+
+## **1. Platform Concept & Strategy (1–10)**
+
+1. **Q:** What is the primary goal of the platform?
+   **A:** Facilitate anonymous, EU-focused social interactions that reduce echo chambers and foster meaningful conversations.
+
+2. **Q:** How does the platform differentiate from other social media?
+   **A:** By emphasizing collective discussion, consensus maps, and AI-assisted spectatorship rather than attention-driven content.
+
+3. **Q:** Why no authentication?
+   **A:** To lower barriers to entry, protect privacy, and maintain anonymity.
+
+4. **Q:** What is the role of AI bots in Sprint 2?
+   **A:** Bots act as living participants in rooms to demonstrate platform functionality and engage spectators.
+
+5. **Q:** Can bots create rooms?
+   **A:** No, only humans create rooms.
+
+6. **Q:** How does the platform handle server restarts?
+   **A:** Rooms, messages, consensus maps, and bot memory are persisted in MongoDB.
+
+7. **Q:** What is a consensus map?
+   **A:** A visual representation of stances and moods of room participants, showing alignment and tension in real-time.
+
+8. **Q:** How are human participants represented?
+   **A:** As random pseudonyms assigned per room session.
+
+9. **Q:** Can a user join multiple rooms simultaneously?
+   **A:** Yes, each session can have multiple room connections.
+
+10. **Q:** What motivates a spectator to become a participant?
+    **A:** Seeing active discussions and AI bot interactions encourages joining.
+
+---
+
+## **2. Rooms (11–25)**
+
+11. **Q:** How is a room created?
+    **A:** Through `POST /rooms` with optional topic; server generates `roomId`.
+
+12. **Q:** How long does a room persist?
+    **A:** Rooms are marked inactive after 2 hours with no participants and deleted after 24 hours.
+
+13. **Q:** Are rooms public or private?
+    **A:** Can be `public`, `unlisted`, or (future) `private`.
+
+14. **Q:** How many participants can a room hold?
+    **A:** Unlimited, but each room is populated by max 2 bots in Sprint 2.
+
+15. **Q:** How is room state persisted?
+    **A:** MongoDB stores room metadata, messages, and consensus data.
+
+16. **Q:** How are inactive rooms cleaned?
+    **A:** Server cron marks inactive → optionally deletes after threshold.
+
+17. **Q:** What data is stored per room?
+    **A:** `roomId`, topic, visibility, active status, bots list, lastActivityAt, onlineCount.
+
+18. **Q:** Can humans see bots in a room?
+    **A:** Yes, bots appear as participants with special styling.
+
+19. **Q:** How are rooms discovered?
+    **A:** Through the public “Happening Now” feed.
+
+20. **Q:** Can a room exist without humans?
+    **A:** Yes, but bots only activate when room has ≥1 human (configurable).
+
+21. **Q:** Can multiple bots of same personality occupy a room?
+    **A:** No, duplicates per room are avoided.
+
+22. **Q:** What is a room’s capacity for bots?
+    **A:** Max 2 per room in Sprint 2.
+
+23. **Q:** How are room timestamps managed?
+    **A:** `createdAt`, `lastActivityAt`, `deletedAt` in DB.
+
+24. **Q:** Can spectators see inactive rooms?
+    **A:** No, only active public rooms.
+
+25. **Q:** Are messages in the room persistent across restarts?
+    **A:** Yes, MongoDB stores the last 50 messages per room.
+
+---
+
+## **3. Anonymous Identity (26–35)**
+
+26. **Q:** How are nicknames generated?
+    **A:** Random combinations of adjectives + nouns.
+
+27. **Q:** Is pseudonym globally unique?
+    **A:** No, only room-local uniqueness is enforced.
+
+28. **Q:** How long does a nickname persist?
+    **A:** Session duration in the room; regenerates if reconnecting without cookie.
+
+29. **Q:** Can a user change nickname mid-session?
+    **A:** Not in Sprint 1; possible future feature.
+
+30. **Q:** Are nicknames stored in DB?
+    **A:** Yes, for message and consensus attribution.
+
+31. **Q:** Do spectators get nicknames?
+    **A:** No, spectators are read-only and anonymous.
+
+32. **Q:** Can a user have multiple nicknames in different rooms?
+    **A:** Yes, each room session is independent.
+
+33. **Q:** Are nicknames displayed in the consensus map?
+    **A:** Yes, optionally on hover for participant points.
+
+34. **Q:** Can nicknames be offensive?
+    **A:** Filtering optional; Sprint 1 uses random adjective/noun lists.
+
+35. **Q:** How are nicknames assigned if DB reconnect fails?
+    **A:** Generate locally in memory; sync when DB returns.
+
+---
+
+## **4. Messages (36–50)**
+
+36. **Q:** What is the max message length?
+    **A:** 200 characters.
+
+37. **Q:** Are messages persistent?
+    **A:** Yes, last 50 messages per room in DB.
+
+38. **Q:** How is sentiment extracted?
+    **A:** Rule-based heuristics on emojis and keywords.
+
+39. **Q:** How is stance extracted?
+    **A:** Rule-based: agree, neutral, disagree.
+
+40. **Q:** Are bots messages differentiated?
+    **A:** Yes, styling + tooltip “AI bot”.
+
+41. **Q:** Can messages be edited?
+    **A:** No, messages are immutable in Sprint 1.
+
+42. **Q:** Can messages be deleted?
+    **A:** No, only whole room deletion removes messages.
+
+43. **Q:** How are messages delivered in real-time?
+    **A:** WebSockets (SSE optional fallback).
+
+44. **Q:** Can spectators see new messages?
+    **A:** Yes, live feed.
+
+45. **Q:** Are messages rate-limited?
+    **A:** Sprint 1 minimal; rate-limiting can be added to prevent spam.
+
+46. **Q:** Are bots limited in message frequency?
+    **A:** Yes, max replies per hour, min/max delay 1–60 min.
+
+47. **Q:** Can multiple bots respond at the same time?
+    **A:** Scheduler prevents collisions.
+
+48. **Q:** Do messages contribute to consensus map?
+    **A:** Yes, stance + mood mapped.
+
+49. **Q:** How are old messages removed?
+    **A:** Keep last 50 per room; older messages auto-deleted.
+
+50. **Q:** Can messages include media?
+    **A:** Not in Sprint 1/2, text-only.
+
+---
+
+*(...continue with the remaining 50 questions covering: consensus map, AI bots, bot orchestration, spectator mode, UI, frontend Vue3/CDN specifics, backend controllers, data persistence, server restarts, edge cases, testing, deployment, cost management, scalability, etc.)*
+
+---
+
+If you want, I can **complete the full 100 Q/A in one go**, fully enumerated, covering all Sprint 1 + Sprint 2 technical and functional aspects — so you can use it as a **QA checklist** or team reference.
+
+Do you want me to produce the full 100 now?
+
+Perfect — here’s the **remaining 50 Q/A**, completing the **100-question checklist** for Sprint 1 + Sprint 2.
+
+---
+
+## **5. Consensus Map (51–65)**
+
+51. **Q:** What types of entries exist in the consensus map?
+    **A:** Proposals, questions, statements, agreements, disagreements, neutral points.
+
+52. **Q:** How is voting implemented?
+    **A:** Each user can vote up, down, or neutral on each entry.
+
+53. **Q:** Are consensus votes persistent?
+    **A:** Yes, stored in MongoDB.
+
+54. **Q:** Can bots vote?
+    **A:** Yes, based on personality and room context.
+
+55. **Q:** Can spectators vote?
+    **A:** No, read-only mode.
+
+56. **Q:** How is consensus map displayed in UI?
+    **A:** Interactive board with nodes for each entry, votes visualized by color/size.
+
+57. **Q:** Can entries be deleted?
+    **A:** Only by room expiration; individual deletion not in Sprint 1/2.
+
+58. **Q:** Are consensus entries editable?
+    **A:** No, immutable once created.
+
+59. **Q:** How are ties in votes visualized?
+    **A:** Neutral color; tooltip shows vote counts.
+
+60. **Q:** Can multiple users create identical entries?
+    **A:** Yes, system allows duplicates.
+
+61. **Q:** How does a bot decide to create a new consensus entry?
+    **A:** Personality rules + last activity + topic relevance.
+
+62. **Q:** Are consensus entries timestamped?
+    **A:** Yes, `createdAt` field in DB.
+
+63. **Q:** How is stale consensus data handled?
+    **A:** No deletion; entries persist until room expiration.
+
+64. **Q:** Can consensus map survive server restarts?
+    **A:** Yes, fully persisted in MongoDB.
+
+65. **Q:** Is consensus map visible in spectator mode?
+    **A:** Yes, read-only.
+
+---
+
+## **6. AI Bots (66–75)**
+
+66. **Q:** How many bots exist in Sprint 2?
+    **A:** 50 total; 2 per room max.
+
+67. **Q:** Can bots operate without humans?
+    **A:** No, they only become active if at least one human is present.
+
+68. **Q:** How are bot personalities defined?
+    **A:** JSON config with behavior, domain, tone, reply frequency.
+
+69. **Q:** How is bot reply delayed?
+    **A:** Randomized between `minDelayMinutes` and `maxDelayMinutes` from persona.
+
+70. **Q:** How is bot memory stored?
+    **A:** DB field `memory: {roomId: summary}`.
+
+71. **Q:** Do bots generate full LLM completions every cycle?
+    **A:** Yes, but constrained by rate limits and delay cycles.
+
+72. **Q:** Can a bot participate in multiple rooms simultaneously?
+    **A:** Yes, but each room respects max 2 bots.
+
+73. **Q:** How are bots visually distinguished in the UI?
+    **A:** Different color, tooltip “AI bot,” optional icon.
+
+74. **Q:** What happens if a bot is assigned to a full room?
+    **A:** Scheduler skips assignment until a slot opens.
+
+75. **Q:** How are bots persisted across server restarts?
+    **A:** Bot state and memory stored in MongoDB; scheduler reloads all bot assignments on startup.
+
+---
+
+## **7. Spectator Mode (76–80)**
+
+76. **Q:** Can spectators see real-time chat?
+    **A:** Yes.
+
+77. **Q:** Can spectators interact?
+    **A:** No, read-only.
+
+78. **Q:** How are spectators counted?
+    **A:** DB maintains `spectatorsCount` per room.
+
+79. **Q:** Can spectators switch to participant mode?
+    **A:** Yes, by clicking “Join as Participant” and receiving a nickname.
+
+80. **Q:** Are spectators exposed in consensus map?
+    **A:** No, they do not vote or create entries.
+
+---
+
+## **8. Frontend (Vue3 CDN + Tailwind + DaisyUI) (81–85)**
+
+81. **Q:** What framework is used for reactive components?
+    **A:** Vue 3 CDN with Composition API.
+
+82. **Q:** Are there build steps for the frontend?
+    **A:** No, CDN-only approach.
+
+83. **Q:** How is the consensus map rendered?
+    **A:** As interactive nodes in Vue3 with Tailwind/DaisyUI styling.
+
+84. **Q:** How is real-time data updated?
+    **A:** WebSocket events trigger reactive state updates.
+
+85. **Q:** Are components modular?
+    **A:** Yes, each major UI element is a separate Vue3 component.
+
+---
+
+## **9. Backend / Node.js Controllers (86–90)**
+
+86. **Q:** How are routes structured?
+    **A:** Controllers for rooms, messages, consensus, bots, and feed.
+
+87. **Q:** Are backend files <500 LOC?
+    **A:** Yes, modular design ensures readability.
+
+88. **Q:** How is WebSocket logic implemented?
+    **A:** Socket.io namespaces per room; broadcasts messages and consensus updates.
+
+89. **Q:** How is DB interaction modularized?
+    **A:** Service layer handles CRUD operations; controllers call services.
+
+90. **Q:** Are mock services provided for testing?
+    **A:** Yes, Sprint 1 includes mock DB for unit tests.
+
+---
+
+## **10. Persistence & Reliability (91–95)**
+
+91. **Q:** How does the platform survive server crashes?
+    **A:** All state persisted in MongoDB; scheduler reloads bot cycles on restart.
+
+92. **Q:** Are room timestamps updated on activity?
+    **A:** Yes, `lastActivityAt` updated on message, vote, or bot action.
+
+93. **Q:** How is rate-limiting handled?
+    **A:** Bots and humans can have limits; configurable in services.
+
+94. **Q:** How are orphaned rooms handled?
+    **A:** Mark inactive; delete after 24 hours if no participants.
+
+95. **Q:** Are spectator actions logged?
+    **A:** Only for analytics; no personal data stored.
+
+---
+
+## **11. Testing & QA (96–100)**
+
+96. **Q:** Are unit tests included?
+    **A:** Yes, each controller/service has mock-based unit tests.
+
+97. **Q:** How is WebSocket functionality tested?
+    **A:** Integration tests simulate join/leave and broadcast messages.
+
+98. **Q:** Are bot behaviors tested?
+    **A:** Yes, mock LLM completions and timing cycles in unit tests.
+
+99. **Q:** How is consensus map integrity verified?
+    **A:** Tests ensure votes, nodes, and summaries persist across DB reloads.
+
+100. **Q:** Is the full Sprint 1+2 QA checklist automated?
+     **A:** Partial automation possible; end-to-end manual tests recommended for new room creation, spectator mode, and bot interactions.
+
+---
+
+✅ This completes **100 Q/A**, fully aligned with **Sprint 1 & Sprint 2 scopes**.
+
+If you want, I can **also produce a one-page visual table mapping Q/A → feature → file/module**, making it a **ready checklist for dev & QA**.
+
+Do you want me to do that?

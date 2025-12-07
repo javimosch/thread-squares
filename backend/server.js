@@ -7,6 +7,8 @@ const connectDB = require('./config/db');
 const routes = require('./routes');
 const errorHandler = require('./middleware/errorHandler');
 const { expireInactiveRooms, initializeParticipants } = require('./services/roomService');
+const { startBotScheduler } = require('./services/botScheduler');
+const { seedBots } = require('./services/botSeedService');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -67,7 +69,9 @@ const start = async () => {
   try {
     await connectDB();
     await initializeParticipants();
+    await seedBots();
     startExpirationCron();
+    startBotScheduler();
     
     app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);

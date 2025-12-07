@@ -15,9 +15,25 @@ const roomSchema = new mongoose.Schema({
     type: Boolean,
     default: true
   },
+  visibility: {
+    type: String,
+    enum: ['public', 'unlisted'],
+    default: 'unlisted'
+  },
   onlineCount: {
     type: Number,
     default: 0
+  },
+  spectatorCount: {
+    type: Number,
+    default: 0
+  },
+  bots: [{
+    type: String
+  }],
+  lastMessagePreview: {
+    type: String,
+    default: ''
   },
   createdAt: {
     type: Date,
@@ -30,5 +46,6 @@ const roomSchema = new mongoose.Schema({
 });
 
 roomSchema.index({ active: 1, lastActivityAt: -1 });
+roomSchema.index({ visibility: 1, active: 1 });
 
 module.exports = mongoose.model('Room', roomSchema);
