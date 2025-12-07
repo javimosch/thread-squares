@@ -1,0 +1,164 @@
+const { customAlphabet } = require('nanoid');
+const Room = require('../models/Room');
+const { generateUniquePseudonym } = require('./pseudonymService');
+
+const nanoid = customAlphabet('abcdefghijklmnopqrstuvwxyz0123456789', 6);
+
+// In-memory participant store
+const participants = {};
+
+const createRoom = async (topic) => {
+  const roomId = nanoid();
+  
+  const room = new Room({
+    _id: roomId,
+    topic: topic.trim().slice(0, 100),
+    active: true,
+    onlineCount: 0
+  });
+  
+  await room.save();
+  participants[roomId] = {};
+  
+  return room;
+};
+
+const getActiveRooms = async () => {
+  const rooms = await Room.find({ active: true })
+    .sort({ lastActivityAt: -1 })
+    .limit(50)
+    .lean();
+  
+  return rooms.map(r => ({
+    id: r._id,
+    topic: r.topic,
+    onlineCount: r.onlineCount,
+    createdAt: r.createdAt
+  }));
+};
+
+const getRoom = async (roomId) => {
+  const room = await Room.findById(roomId).lean();
+  if (!room || !room.active) return null;
+  
+  return {
+    id: room._id,
+    topic: room.topic,
+    onlineCount: room.onlineCount,
+    createdAt: room.createdAt,
+    lastActivityAt: room.lastActivityAt
+  };
+};
+
+const joinRoom = async (roomId, odId) => {
+  const room = await Room.findById(roomId);
+  if (!room || !room.active) return null;
+  
+  if (!participants[roomId]) {
+    participants[roomId] = {};
+  }
+  
+  // Check if user already in room
+  if (participants[roomId][odId]) {
+    return participants[roomId][odId];
+  }
+  
+  const existingNames = Object.values(participants[roomId]).map(p => p.nickname);
+  const nickname = generateUniquePseudonym(existingNames);
+  
+  const participant = {
+    odId,
+    nickname,
+    mode: 'spectator',
+    joinedAt: new Date()
+  };
+  
+  participants[roomId][odId] = participant;
+  room.onlineCount = Object.keys(participants[roomId]).length;
+  room.lastActivityAt = new Date();
+  await room.save();
+  
+  return participant;
+};
+
+const activateParticipant = async (roomId, odId) => {
+  if (!participants[roomId]?.[odId]) return null;
+  
+  participants[roomId][odId].mode = 'participant';
+  
+  await Room.findByIdAndUpdate(roomId, { lastActivityAt: new Date() });
+  
+  return participants[roomId][odId];
+};
+
+const leaveRoom = async (roomId, odId) => {
+  if (!participants[roomId]?.[odId]) return;
+  
+  const participant = participants[roomId][odId];
+  delete participants[roomId][odId];
+  
+  const room = await Room.findById(roomId);
+  if (room) {
+    room.onlineCount = Math.max(0, Object.keys(participants[roomId]).length);
+    room.lastActivityAt = new Date();
+    await room.save();
+  }
+  
+  return participant;
+};
+
+const getParticipant = (roomId, odId) => {
+  return participants[roomId]?.[odId] || null;
+};
+
+const getRoomParticipants = (roomId) => {
+  return Object.values(participants[roomId] || {});
+};
+
+const updateActivity = async (roomId) => {
+  await Room.findByIdAndUpdate(roomId, { lastActivityAt: new Date() });
+};
+
+const expireInactiveRooms = async (inactiveMinutes = 30) => {
+  const cutoff = new Date(Date.now() - inactiveMinutes * 60 * 1000);
+  
+  const expiredRooms = await Room.find({
+    active: true,
+    lastActivityAt: { $lt: cutoff }
+  });
+  
+  for (const room of expiredRooms) {
+    room.active = false;
+    await room.save();
+    delete participants[room._id];
+    console.log(`Room expired: ${room._id} (${room.topic})`);
+  }
+  
+  return expiredRooms.length;
+};
+
+// Initialize participants from DB on startup
+const initializeParticipants = async () => {
+  const activeRooms = await Room.find({ active: true });
+  for (const room of activeRooms) {
+    participants[room._id] = {};
+    // Reset online count since server restarted
+    room.onlineCount = 0;
+    await room.save();
+  }
+  console.log(`Initialized ${activeRooms.length} active rooms`);
+};
+
+module.exports = {
+  createRoom,
+  getActiveRooms,
+  getRoom,
+  joinRoom,
+  activateParticipant,
+  leaveRoom,
+  getParticipant,
+  getRoomParticipants,
+  updateActivity,
+  expireInactiveRooms,
+  initializeParticipants
+};

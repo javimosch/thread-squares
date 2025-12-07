@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room - Thread Squares</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.19/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    .chat-container {
+      height: calc(100vh - 320px);
+      min-height: 300px;
+    }
+    .consensus-canvas {
+      border: 1px solid hsl(var(--bc) / 0.2);
+      border-radius: 0.5rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-base-200">
+  <div id="app">
+    <!-- Loading State -->
+    <div v-if="loading" class="flex items-center justify-center min-h-screen">
+      <span class="loading loading-spinner loading-lg"></span>
+    </div>
+
+    <!-- Room Not Found -->
+    <div v-else-if="!room" class="flex items-center justify-center min-h-screen">
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body text-center">
+          <h2 class="text-xl font-bold text-error">Room not found</h2>
+          <p class="text-base-content/70">This room may have expired or doesn't exist.</p>
+          <a href="/" class="btn btn-primary mt-4">Back to Home</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Room Content -->
+    <div v-else class="container mx-auto px-4 py-4 max-w-7xl">
+      <!-- Header -->
+      <div class="flex flex-wrap justify-between items-center mb-4 gap-4">
+        <div class="flex items-center gap-4">
+          <a href="/" class="btn btn-ghost btn-sm">← Back</a>
+          <div>
+            <h1 class="text-xl font-bold">{{ room.topic }}</h1>
+            <p class="text-sm text-base-content/50">
+              Code: <span class="font-mono text-primary">{{ room.id }}</span>
+              • {{ room.onlineCount }} online
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span v-if="nickname" class="badge badge-primary">{{ nickname }}</span>
+          <span class="badge" :class="mode === 'participant' ? 'badge-success' : 'badge-warning'">
+            {{ mode === 'participant' ? 'Participant' : 'Spectator' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Main Content Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Chat Section -->
+        <div class="lg:col-span-2">
+          <div class="card bg-base-100 shadow-xl h-full">
+            <div class="card-body p-4">
+              <h2 class="card-title text-lg mb-2">Chat</h2>
+              
+              <!-- Messages -->
+              <div ref="chatContainer" class="chat-container overflow-y-auto space-y-2 p-2 bg-base-200 rounded-lg">
+                <div v-if="messages.length === 0" class="text-center py-8 text-base-content/50">
+                  No messages yet. Start the conversation!
+                </div>
+                <div 
+                  v-for="msg in messages" 
+                  :key="msg.id"
+                  class="chat"
+                  :class="msg.nickname === nickname ? 'chat-end' : 'chat-start'"
+                >
+                  <div class="chat-header mb-1">
+                    <span class="font-medium">{{ msg.nickname }}</span>
+                    <time class="text-xs opacity-50 ml-2">{{ formatTime(msg.createdAt) }}</time>
+                  </div>
+                  <div 
+                    class="chat-bubble"
+                    :class="getBubbleClass(msg)"
+                  >
+                    {{ msg.content }}
+                  </div>
+                  <div class="chat-footer opacity-50 text-xs mt-1">
+                    {{ msg.mood }} • {{ msg.stance }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Input -->
+              <div v-if="mode === 'spectator'" class="mt-4">
+                <button @click="activate" class="btn btn-primary w-full" :disabled="activating">
+                  <span v-if="activating" class="loading loading-spinner loading-sm"></span>
+                  <span v-else>Join as Participant</span>
+                </button>
+              </div>
+              <form v-else @submit.prevent="sendMessage" class="mt-4 flex gap-2">
+                <input 
+                  v-model="newMessage" 
+                  type="text" 
+                  placeholder="Type a message..." 
+                  class="input input-bordered flex-1"
+                  maxlength="200"
+                  :disabled="sending"
+                >
+                <button type="submit" class="btn btn-primary" :disabled="sending || !newMessage.trim()">
+                  <span v-if="sending" class="loading loading-spinner loading-sm"></span>
+                  <span v-else>Send</span>
+                </button>
+              </form>
+              <p class="text-xs text-base-content/50 mt-1" v-if="mode === 'participant'">
+                {{ 200 - newMessage.length }} characters remaining
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Consensus Map Section -->
+        <div class="lg:col-span-1">
+          <div class="card bg-base-100 shadow-xl">
+            <div class="card-body p-4">
+              <h2 class="card-title text-lg mb-2">Consensus Map</h2>
+              
+              <!-- Canvas -->
+              <div class="flex justify-center">
+                <canvas 
+                  ref="consensusCanvas" 
+                  width="300" 
+                  height="300" 
+                  class="consensus-canvas bg-base-200"
+                ></canvas>
+              </div>
+
+              <!-- Legend -->
+              <div class="mt-4 text-sm">
+                <div class="flex justify-between text-base-content/70 mb-2">
+                  <span>← Disagree</span>
+                  <span>Agree →</span>
+                </div>
+                <div class="flex justify-between text-base-content/70">
+                  <span>↓ Negative</span>
+                  <span>Positive ↑</span>
+                </div>
+              </div>
+
+              <!-- Stats -->
+              <div class="mt-4 grid grid-cols-2 gap-2 text-sm">
+                <div class="stat bg-base-200 rounded-lg p-2">
+                  <div class="stat-title text-xs">Messages</div>
+                  <div class="stat-value text-lg">{{ consensus.messageCount || 0 }}</div>
+                </div>
+                <div class="stat bg-base-200 rounded-lg p-2">
+                  <div class="stat-title text-xs">Tension</div>
+                  <div class="stat-value text-lg">{{ Math.round((consensus.tension || 0) * 100) }}%</div>
+                </div>
+              </div>
+
+              <!-- Distribution -->
+              <div class="mt-4" v-if="consensus.distribution">
+                <h3 class="font-medium text-sm mb-2">Mood Distribution</h3>
+                <div class="flex gap-1 flex-wrap">
+                  <span class="badge badge-success badge-sm">+{{ consensus.distribution.mood?.positive || 0 }}</span>
+                  <span class="badge badge-info badge-sm">?{{ consensus.distribution.mood?.curious || 0 }}</span>
+                  <span class="badge badge-ghost badge-sm">○{{ consensus.distribution.mood?.neutral || 0 }}</span>
+                  <span class="badge badge-error badge-sm">-{{ consensus.distribution.mood?.negative || 0 }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Toast -->
+      <div v-if="error" class="toast toast-end">
+        <div class="alert alert-error">
+          <span>{{ error }}</span>
+          <button @click="error = ''" class="btn btn-ghost btn-xs">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/room.js"></script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+Below is a **tight, assertive recap** of the **Idea**, **POC Scope**, and **Sprint 1 / Sprint 2** — **integrated with your chosen technical stack and architecture constraints**.
+
+---
+
+# **🌍 The Idea (Core Vision)**
+
+A **European-flavored, anonymous social platform** that **fixes what modern social media broke**:
+
+* No identity
+* No profiles
+* No follower dynamics
+* No algorithm
+* No advertising
+* No polarization incentives
+
+Instead, the platform provides:
+
+* **Ephemeral topic rooms**
+* A **Consensus Map** showing live group mood + stance
+* **Low-friction belonging**
+* Space for **perspective-taking instead of self-branding**
+* **European cultural communication style**
+* **No authentication**
+
+The entire experience feels like a **digital town square**:
+short-lived discussions, collective mood, genuine interaction.
+
+---
+
+# **🎯 POC Scope**
+
+The POC does **one job**:
+
+> Let users instantly join anonymous rooms and watch a live **Consensus Map** evolve based on simple message interactions.
+
+The POC must:
+
+* Show 2–20 participants chatting
+* Update sentiment + stance on the map
+* Be fully functional with **no signup and no profile**
+* Be easily testable, with modular code and small files (< 500 LOC)
+* Allow quick UX iteration
+
+This is a **vertical slice**, not a full product.
+
+---
+
+# **🧱 Your Technical Constraints**
+
+We build the POC respecting your exact stack choices:
+
+### **Frontend**
+
+* Tailwind CDN
+* DaisyUI CDN
+* Vue 3 CDN (no tooling, no build step)
+* One HTML per view
+* JS modules for room logic + consensus map
+* Realtime via server-sent events or simple polling
+* No dependencies beyond CDN scripts
+
+### **Backend**
+
+* **Node.js**
+* Express router
+* **Controllers** per route (tiny files, mockable)
+* **Mongo + Mongoose**
+* Realtime state stored in memory (Redis optional later)
+* Modular approach, strict folder hygiene
+* Each file < 500 LOC
+* Unit tests: controllers + services with mocks only
+* Zero complexity
+
+Architecture is **simple, composable, testable**.
+
+---
+
+# **🚀 Sprint 1 — Ephemeral Rooms + Consensus Map**
+
+This is the bare minimum that makes the concept “click.”
+Goal: **Real humans can chat and see the map move.**
+
+## **Deliverables**
+
+### **1. Ephemeral Rooms**
+
+* Created automatically (or from a list of 10 starter topics)
+* No auth
+* On join → random pseudonym
+* Idle rooms expire
+
+### **2. Message Stream**
+
+* Users post short messages (max 200 chars)
+* Messages stored only in memory
+* Broadcast to current room only
+
+### **3. Consensus Map (the signature feature)**
+
+Every message includes:
+
+* Mood: { curious, neutral, positive, negative }
+* Stance: { agree, neutral, disagree }
+
+UI displays a **live map** (2D quadrant):
+
+* X-axis = stance (left–right)
+* Y-axis = mood (calm–heated)
+
+The map radiates:
+
+* Density (how many people)
+* Average mood
+* Tension spikes
+
+### **4. Spectator → Participant**
+
+A new user lands in **View-only mode**:
+
+* Sees messages
+* Sees consensus map update
+* Click → “Join room” → gets a pseudonym
+
+This reduces fear and increases adoption.
+
+---
+
+# **🤖 Sprint 2 — AI Bots + Dynamic Rooms (“Living Rooms”)**
+
+Sprint 2 solves the early cold-start problem and gives life to empty rooms.
+
+## **Deliverables**
+
+### **1. AI Bots With Personalities**
+
+* 50 bots total
+* 2 bots per room
+* Slow reply rate: 1–60 min
+* Configurable via small JSON:
+
+```json
+{
+  "name": "Marta",
+  "tone": "curious",
+  "culture": "Central Europe",
+  "interval_min": 5,
+  "interval_max": 30,
+  "stance_bias": "balanced"
+}
+```
+
+### **2. Bots Contribute to Consensus Map**
+
+Every bot post has:
+
+* Mood
+* Stance
+* Style matching EU conversational norms
+
+They **simulate real dynamics** without dominating.
+
+### **3. Human Spectator Mode Becomes a First-Class Feature**
+
+Default landing path:
+
+1. Spectate a room
+2. See map moving
+3. See AI participating
+4. Join to interact
+
+This shows new users exactly what’s happening.
+
+### **4. Room Persistence Logic**
+
+* Rooms live up to 3h if bots are present
+* Rooms collapse when no humans join
+* Bots slow down exponentially to reduce cost
+
+### **5. Modular AI Runtime**
+
+* One bot scheduler module
+* One personality config loader
+* One “tick” loop (every minute)
+* ≤ 500 LOC per file
+* No heavy infra
+
+---
+
+# **📦 Summary Table**
+
+| Layer         | Sprint 1                         | Sprint 2                            |
+| ------------- | -------------------------------- | ----------------------------------- |
+| Rooms         | Ephemeral, human-only            | Longer-lived, AI-augmented          |
+| Interaction   | Messages + sentiment             | Bots + spectators + slower pacing   |
+| Consensus Map | Active + real-time               | AI contributes, smoother dynamics   |
+| Onboarding    | Direct join                      | Spectate → join                     |
+| Tech          | Node, controllers, mongo, vuecdn | Add bot scheduler + persona configs |
+| Purpose       | “It works” MVP                   | “It feels alive” POC                |
+
+---
+
+# **If you want next:**
+
+* Sprint 1 folder structure
+* Code scaffolding (backend + frontend)
+* Controller templates
+* Bot behavior rules
+* Data model (ultra minimal)
+* UI mockup for map + chat
+* Deployment checklist
+
+Just tell me what to generate.

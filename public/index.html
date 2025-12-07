@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thread Squares - Anonymous Rooms</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.19/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body class="min-h-screen bg-base-200">
+  <div id="app">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+      <!-- Header -->
+      <div class="text-center mb-10">
+        <h1 class="text-4xl font-bold text-primary mb-2">Thread Squares</h1>
+        <p class="text-base-content/70">Anonymous ephemeral rooms with live consensus</p>
+      </div>
+
+      <!-- Create Room Card -->
+      <div class="card bg-base-100 shadow-xl mb-8">
+        <div class="card-body">
+          <h2 class="card-title">Create a Room</h2>
+          <form @submit.prevent="createRoom" class="flex gap-3">
+            <input 
+              v-model="newTopic" 
+              type="text" 
+              placeholder="Enter a discussion topic..." 
+              class="input input-bordered flex-1"
+              maxlength="100"
+              required
+            >
+            <button type="submit" class="btn btn-primary" :disabled="creating">
+              <span v-if="creating" class="loading loading-spinner loading-sm"></span>
+              <span v-else>Create</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Join by Code -->
+      <div class="card bg-base-100 shadow-xl mb-8">
+        <div class="card-body">
+          <h2 class="card-title">Join by Code</h2>
+          <form @submit.prevent="joinByCode" class="flex gap-3">
+            <input 
+              v-model="roomCode" 
+              type="text" 
+              placeholder="Enter room code..." 
+              class="input input-bordered flex-1"
+              maxlength="6"
+            >
+            <button type="submit" class="btn btn-secondary">Join</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Active Rooms -->
+      <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="card-title">Active Rooms</h2>
+            <button @click="loadRooms" class="btn btn-ghost btn-sm">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+            </button>
+          </div>
+          
+          <div v-if="loading" class="flex justify-center py-8">
+            <span class="loading loading-spinner loading-lg"></span>
+          </div>
+          
+          <div v-else-if="rooms.length === 0" class="text-center py-8 text-base-content/50">
+            <p>No active rooms yet. Create one to get started!</p>
+          </div>
+          
+          <div v-else class="space-y-3">
+            <a 
+              v-for="room in rooms" 
+              :key="room.id"
+              :href="'/room?id=' + room.id"
+              class="block card bg-base-200 hover:bg-base-300 transition-colors cursor-pointer"
+            >
+              <div class="card-body py-4">
+                <div class="flex justify-between items-start">
+                  <div>
+                    <h3 class="font-semibold text-lg">{{ room.topic }}</h3>
+                    <p class="text-sm text-base-content/50">
+                      Code: <span class="font-mono text-primary">{{ room.id }}</span>
+                    </p>
+                  </div>
+                  <div class="badge badge-primary badge-outline">
+                    {{ room.onlineCount }} online
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Toast -->
+      <div v-if="error" class="toast toast-end">
+        <div class="alert alert-error">
+          <span>{{ error }}</span>
+          <button @click="error = ''" class="btn btn-ghost btn-xs">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/home.js"></script>
+</body>
+</html>
