@@ -3,7 +3,7 @@ version: "3.9"
 services:
   portal:
     container_name: thread_squares
-    image: javimosch/threadsquares:latesst
+    image: javimosch/threadsquares:latest
     pull_policy: always
     environment:
       - NODE_ENV=production
@@ -16,3 +16,4 @@ services:
       - ./:/app/data
       - /app/node_modules
     restart: unless-stopped
+    command: ["node", "backend/server.js"]
