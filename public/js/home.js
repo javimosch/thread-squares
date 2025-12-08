@@ -24,6 +24,10 @@ createApp({
     const newTopic = ref('');
     const roomCode = ref('');
     const error = ref('');
+    const isFeedbackOpen = ref(false);
+    const feedbackMessage = ref('');
+    const submittingFeedback = ref(false);
+    const feedbackSuccess = ref('');
 
     const loadFeed = async ({ page = 1, append = false } = {}) => {
       try {
@@ -199,6 +203,45 @@ createApp({
       }
     };
 
+    const closeFeedbackModal = () => {
+      if (submittingFeedback.value) return;
+      isFeedbackOpen.value = false;
+      feedbackMessage.value = '';
+    };
+
+    const submitFeedback = async () => {
+      const message = feedbackMessage.value.trim();
+      if (!message) return;
+
+      submittingFeedback.value = true;
+      try {
+        const res = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message })
+        });
+
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data.error || 'Failed to send feedback');
+        }
+
+        closeFeedbackModal();
+        feedbackSuccess.value = 'Thanks for your feedback  it\'s been sent.';
+
+        // Auto-hide success toast after a short delay
+        setTimeout(() => {
+          if (feedbackSuccess.value) {
+            feedbackSuccess.value = '';
+          }
+        }, 4000);
+      } catch (err) {
+        error.value = err.message || 'Failed to send feedback';
+      } finally {
+        submittingFeedback.value = false;
+      }
+    };
+
     onMounted(() => {
       loadFeed({ page: 1 });
       loadRooms({ page: 1 });
@@ -233,6 +276,10 @@ createApp({
       newTopic,
       roomCode,
       error,
+      isFeedbackOpen,
+      feedbackMessage,
+      submittingFeedback,
+      feedbackSuccess,
       loadFeed,
       loadRooms,
       loadClosedRooms,
@@ -242,7 +289,9 @@ createApp({
       loadMoreClosedRooms,
       loadOutcomeFeed,
       createRoom,
-      joinByCode
+      joinByCode,
+      closeFeedbackModal,
+      submitFeedback
     };
   }
 }).mount('#app');

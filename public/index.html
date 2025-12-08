@@ -70,6 +70,17 @@
               </form>
             </div>
           </div>
+
+          <!-- Feedback / Bug report -->
+          <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+              <h2 class="card-title text-base">Feedback / Bug report</h2>
+              <p class="text-xs text-base-content/70">Send an anonymous note about anything thats confusing, broken, or could be better.</p>
+              <button type="button" class="btn btn-ghost btn-xs w-full" @click="isFeedbackOpen = true">
+                Share feedback
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- Center Column: Outcome Feed / Rooms -->
@@ -385,9 +396,46 @@
         </div>
       </div>
 
-      <!-- Error Toast -->
-      <div v-if="error" class="toast toast-end">
-        <div class="alert alert-error">
+      <!-- Feedback Modal -->
+      <div v-if="isFeedbackOpen" class="modal modal-open">
+        <div class="modal-box max-w-md">
+          <h3 class="font-bold text-lg mb-2">Send anonymous feedback</h3>
+          <p class="text-xs text-base-content/70 mb-3">
+            No login, no email, no tracking. Just a message that helps improve Stancio.
+          </p>
+          <textarea
+            v-model="feedbackMessage"
+            class="textarea textarea-bordered w-full h-32 text-sm"
+            placeholder="Whats working well? Whats confusing or broken?"
+            maxlength="1000"
+          ></textarea>
+          <div class="mt-4 flex justify-between items-center gap-3 text-xs">
+            <span class="text-base-content/60">Thank you for taking the time to write this.</span>
+            <div class="flex gap-2">
+              <button type="button" class="btn btn-ghost btn-xs" @click="closeFeedbackModal" :disabled="submittingFeedback">
+                Cancel
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary btn-xs"
+                @click="submitFeedback"
+                :disabled="submittingFeedback || !feedbackMessage.trim()"
+              >
+                <span v-if="submittingFeedback" class="loading loading-spinner loading-xs"></span>
+                <span v-else>Send</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-backdrop" @click="closeFeedbackModal"></div>
+      </div>
+
+      <!-- Toasts -->
+      <div class="toast toast-end">
+        <div v-if="feedbackSuccess" class="alert alert-success text-sm">
+          <span>{{ feedbackSuccess }}</span>
+        </div>
+        <div v-if="error" class="alert alert-error">
           <span>{{ error }}</span>
           <button @click="error = ''" class="btn btn-ghost btn-xs">✕</button>
         </div>

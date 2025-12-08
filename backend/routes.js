@@ -2,6 +2,7 @@ const express = require('express');
 const roomController = require('./controllers/roomController');
 const messageController = require('./controllers/messageController');
 const consensusController = require('./controllers/consensusController');
+const feedbackController = require('./controllers/feedbackController');
 const botController = require('./controllers/botController');
 const feedController = require('./controllers/feedController');
 const outcomeController = require('./controllers/outcomeController');
@@ -14,6 +15,9 @@ const router = express.Router();
 router.get('/feed', feedController.getPublicFeed);
 router.get('/outcomes', outcomeFeedController.listOutcomes);
 router.get('/outcomes/search', outcomeFeedController.searchOutcomes);
+
+// Feedback routes
+router.post('/feedback', feedbackController.createFeedback);
 
 // Room routes
 router.get('/rooms', roomController.listRooms);
