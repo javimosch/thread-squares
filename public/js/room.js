@@ -6,6 +6,7 @@ createApp({
     const room = ref(null);
     const messages = ref([]);
     const consensus = ref({});
+    const outcomes = ref([]);
     const nickname = ref('');
     const mode = ref('spectator');
     const odId = ref('');
@@ -13,6 +14,10 @@ createApp({
     const error = ref('');
     const sending = ref(false);
     const activating = ref(false);
+    const loadingOutcomes = ref(false);
+    const creatingOutcome = ref(false);
+    const newOutcomeType = ref('agreement');
+    const newOutcomeSummary = ref('');
     const chatContainer = ref(null);
     const messageInput = ref(null);
     const consensusCanvas = ref(null);
@@ -43,6 +48,36 @@ createApp({
       await nextTick();
       if (chatContainer.value) {
         chatContainer.value.scrollTop = chatContainer.value.scrollHeight;
+      }
+    };
+
+    const createOutcome = async () => {
+      if (!newOutcomeSummary.value.trim() || creatingOutcome.value) return;
+
+      creatingOutcome.value = true;
+      try {
+        const res = await fetch(`/api/rooms/${roomId}/outcomes`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            type: newOutcomeType.value,
+            summary: newOutcomeSummary.value.trim()
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || 'Failed to add outcome');
+        }
+
+        outcomes.value.push(data);
+        newOutcomeSummary.value = '';
+      } catch (err) {
+        error.value = err.message;
+      } finally {
+        creatingOutcome.value = false;
       }
     };
 
@@ -110,6 +145,21 @@ createApp({
         drawConsensusMap();
       } catch (err) {
         console.error('[Consensus] Failed to load consensus:', err);
+      }
+    };
+
+    const loadOutcomes = async () => {
+      if (!roomId) return;
+      loadingOutcomes.value = true;
+      try {
+        const res = await fetch(`/api/rooms/${roomId}/outcomes`);
+        if (!res.ok) return;
+        const data = await res.json();
+        outcomes.value = data.outcomes || [];
+      } catch (err) {
+        console.error('Failed to load outcomes:', err);
+      } finally {
+        loadingOutcomes.value = false;
       }
     };
 
@@ -452,7 +502,8 @@ createApp({
         
         await Promise.all([
           loadMessages(),
-          loadConsensus()
+          loadConsensus(),
+          loadOutcomes()
         ]);
         
         connectSSE();
@@ -480,13 +531,18 @@ createApp({
       room,
       messages,
       consensus,
+      outcomes,
       nickname,
       mode,
       isSpectating,
       newMessage,
+      newOutcomeType,
+      newOutcomeSummary,
       error,
       sending,
       activating,
+      loadingOutcomes,
+      creatingOutcome,
       chatContainer,
       messageInput,
       consensusCanvas,
@@ -497,7 +553,8 @@ createApp({
       sendMessage,
       joinAsParticipant,
       tagBot,
-      tagAll
+      tagAll,
+      createOutcome
     };
   }
 }).mount('#app');

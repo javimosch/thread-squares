@@ -4,6 +4,7 @@ const messageController = require('./controllers/messageController');
 const consensusController = require('./controllers/consensusController');
 const botController = require('./controllers/botController');
 const feedController = require('./controllers/feedController');
+const outcomeController = require('./controllers/outcomeController');
 const { streamRoom } = require('./controllers/sseController');
 
 const router = express.Router();
@@ -27,6 +28,10 @@ router.post('/rooms/:id/messages', messageController.sendMessage);
 
 // Consensus routes
 router.get('/rooms/:id/consensus', consensusController.getConsensus);
+
+// Outcome routes
+router.get('/rooms/:id/outcomes', outcomeController.listOutcomes);
+router.post('/rooms/:id/outcomes', outcomeController.createOutcome);
 
 // Bot routes
 router.get('/bots', botController.listBots);

@@ -235,6 +235,75 @@
                   </div>
                 </div>
               </div>
+
+              <!-- Room Outcomes -->
+              <div class="mt-6">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-medium text-sm">Room outcomes</h3>
+                  <span class="text-[11px] text-base-content/50" v-if="outcomes.length">{{ outcomes.length }} notes</span>
+                </div>
+
+                <div v-if="loadingOutcomes" class="flex justify-center py-4">
+                  <span class="loading loading-spinner loading-sm"></span>
+                </div>
+
+                <div v-else-if="!outcomes.length" class="text-xs text-base-content/60">
+                  No outcomes captured yet.
+                </div>
+
+                <div v-else class="space-y-2 text-xs">
+                  <div v-for="group in ['agreement', 'open_question', 'reflection']" :key="group">
+                    <h4 class="font-semibold text-[11px] uppercase tracking-wide text-base-content/60 mb-1" v-if="outcomes.some(o => o.type === group)">
+                      <span v-if="group === 'agreement'">Agreements</span>
+                      <span v-else-if="group === 'open_question'">Open questions</span>
+                      <span v-else>Reflections</span>
+                    </h4>
+                    <ul class="space-y-1">
+                      <li
+                        v-for="o in outcomes.filter(o => o.type === group)"
+                        :key="o.id"
+                        class="px-2 py-1 rounded bg-base-200 text-base-content/80"
+                      >
+                        {{ o.summary }}
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Add outcome (participants only) -->
+                <div class="mt-4 border-t border-base-300 pt-3" v-if="mode === 'participant'">
+                  <p class="text-[11px] text-base-content/60 mb-2">
+                    Capture what this room arrived at. No votes, just short notes.
+                  </p>
+                  <form class="space-y-2" @submit.prevent="createOutcome">
+                    <div class="flex gap-2">
+                      <select v-model="newOutcomeType" class="select select-xs select-bordered w-32">
+                        <option value="agreement">Agreement</option>
+                        <option value="open_question">Open question</option>
+                        <option value="reflection">Reflection</option>
+                      </select>
+                      <textarea
+                        v-model="newOutcomeSummary"
+                        class="textarea textarea-bordered textarea-xs flex-1"
+                        rows="2"
+                        maxlength="280"
+                        placeholder="Short summary of what should be remembered..."
+                      ></textarea>
+                    </div>
+                    <div class="flex justify-between items-center text-[11px] mt-1">
+                      <span class="text-base-content/50">{{ 280 - newOutcomeSummary.length }} characters left</span>
+                      <button
+                        type="submit"
+                        class="btn btn-primary btn-xs"
+                        :disabled="creatingOutcome || !newOutcomeSummary.trim()"
+                      >
+                        <span v-if="creatingOutcome" class="loading loading-spinner loading-xs"></span>
+                        <span v-else>Add outcome</span>
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
             </div>
           </div>
         </div>
