@@ -1,6 +1,7 @@
 const roomService = require('../services/roomService');
 const { broadcastToRoom } = require('./sseController');
 const { autoAssignBotsToRoom, getBotsInRoom } = require('../services/botService');
+const Room = require('../models/Room');
 
 const listRooms = async (req, res, next) => {
   try {
@@ -217,6 +218,27 @@ const spectateRoom = async (req, res, next) => {
   }
 };
 
+const getRoomMeta = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const room = await Room.findById(id).lean();
+
+    if (!room) {
+      return res.status(404).json({ error: 'Room not found' });
+    }
+
+    res.json({
+      id: room._id,
+      topic: room.topic,
+      active: room.active,
+      createdAt: room.createdAt,
+      lastActivityAt: room.lastActivityAt
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   listRooms,
   listInactiveRooms,
@@ -225,5 +247,6 @@ module.exports = {
   joinRoom,
   activateParticipant,
   leaveRoom,
-  spectateRoom
+  spectateRoom,
+  getRoomMeta
 };

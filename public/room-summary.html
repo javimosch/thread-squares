@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Room Summary - Thread Squares</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.19/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body class="min-h-screen bg-base-200">
+  <div id="app">
+    <div class="max-w-4xl mx-auto px-4 py-6">
+      <!-- Header -->
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <a href="/" class="btn btn-ghost btn-sm">← Home</a>
+          <div>
+            <h1 class="text-xl font-bold" v-if="roomMeta">{{ roomMeta.topic }}</h1>
+            <p class="text-xs text-base-content/60" v-if="roomMeta">
+              Code: <span class="font-mono text-primary">{{ roomMeta.id }}</span>
+            </p>
+          </div>
+        </div>
+        <div v-if="roomMeta" class="flex items-center gap-2 text-xs">
+          <span class="badge" :class="roomMeta.active ? 'badge-success' : 'badge-ghost'">
+            {{ roomMeta.active ? 'Active room' : 'Closed room' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div v-if="loading" class="flex items-center justify-center min-h-[200px]">
+        <span class="loading loading-spinner loading-lg"></span>
+      </div>
+
+      <!-- Not found -->
+      <div v-else-if="!roomMeta" class="flex items-center justify-center min-h-[200px]">
+        <div class="card bg-base-100 shadow-xl">
+          <div class="card-body text-center">
+            <h2 class="text-xl font-bold text-error">Room not found</h2>
+            <p class="text-base-content/70">This room may have expired or doesn't exist.</p>
+            <a href="/" class="btn btn-primary mt-4">Back to Home</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary content -->
+      <div v-else class="space-y-6">
+        <!-- Info note -->
+        <div class="alert alert-info text-sm">
+          <span>
+            This is a read-only summary. Live chat and consensus are only visible while the room is active.
+          </span>
+        </div>
+
+        <!-- Outcomes -->
+        <div class="card bg-base-100 shadow-xl">
+          <div class="card-body">
+            <h2 class="card-title text-base mb-2">Room outcomes</h2>
+
+            <div v-if="loadingOutcomes" class="flex justify-center py-4">
+              <span class="loading loading-spinner loading-sm"></span>
+            </div>
+
+            <div v-else-if="!outcomes.length" class="text-sm text-base-content/60">
+              No outcomes were captured for this room.
+            </div>
+
+            <div v-else class="space-y-4 text-sm">
+              <div v-for="group in ['agreement', 'open_question', 'reflection']" :key="group">
+                <h3
+                  class="font-semibold text-xs uppercase tracking-wide text-base-content/60 mb-1"
+                  v-if="outcomes.some(o => o.type === group)"
+                >
+                  <span v-if="group === 'agreement'">Agreements</span>
+                  <span v-else-if="group === 'open_question'">Open questions</span>
+                  <span v-else>Reflections</span>
+                </h3>
+                <ul class="space-y-1">
+                  <li
+                    v-for="o in outcomes.filter(o => o.type === group)"
+                    :key="o.id"
+                    class="px-3 py-2 rounded bg-base-200 text-base-content/80"
+                  >
+                    {{ o.summary }}
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Link back to live view if still active -->
+        <div v-if="roomMeta.active" class="text-xs text-base-content/60">
+          <a :href="'/room?id=' + roomMeta.id" class="link link-primary">Go to live room view</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/room-summary.js"></script>
+</body>
+</html>

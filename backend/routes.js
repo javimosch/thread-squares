@@ -20,6 +20,7 @@ router.get('/rooms', roomController.listRooms);
 router.get('/rooms/inactive', roomController.listInactiveRooms);
 router.post('/rooms', roomController.createRoom);
 router.get('/rooms/:id', roomController.getRoom);
+router.get('/rooms/:id/meta', roomController.getRoomMeta);
 router.post('/rooms/:id/join', roomController.joinRoom);
 router.post('/rooms/:id/spectate', roomController.spectateRoom);
 router.post('/rooms/:id/activate', roomController.activateParticipant);
