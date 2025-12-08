@@ -80,8 +80,81 @@
           </div>
         </div>
 
-        <!-- Center Column: Feed / Active Rooms -->
+        <!-- Center Column: Outcome Feed / Rooms -->
         <div class="col-span-12 md:col-span-6 space-y-4">
+          <!-- Outcome Feed -->
+          <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+              <div class="flex justify-between items-center mb-3">
+                <h2 class="card-title text-base">What people are arriving at</h2>
+                <form class="flex items-center gap-2 text-xs" @submit.prevent="loadOutcomeFeed({ page: 1, q: outcomeSearchQuery })">
+                  <input
+                    v-model="outcomeSearchQuery"
+                    type="text"
+                    class="input input-bordered input-xs w-40 md:w-56"
+                    placeholder="Search outcomes…"
+                  >
+                  <button type="submit" class="btn btn-ghost btn-xs">Search</button>
+                </form>
+              </div>
+
+              <div v-if="outcomeLoading" class="flex justify-center py-4">
+                <span class="loading loading-spinner loading-sm"></span>
+              </div>
+
+              <div v-else-if="outcomeFeed.length === 0" class="text-center py-4 text-base-content/50 text-sm">
+                <p>No outcomes captured yet. Join a room and add the first notes.</p>
+              </div>
+
+              <div v-else class="space-y-2 text-sm">
+                <div
+                  v-for="outcome in outcomeFeed"
+                  :key="outcome.id"
+                  class="card bg-base-200 hover:bg-base-300 transition-colors cursor-pointer"
+                  :title="outcome.summary"
+                  @click="window.location.href = '/room?id=' + outcome.roomId + '&spectate=1'"
+                >
+                  <div class="card-body py-3 px-3 md:px-4">
+                    <p class="text-base-content/90 line-clamp-2">
+                      {{ outcome.summary }}
+                    </p>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-[11px] text-base-content/70">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span
+                          class="badge badge-xs"
+                          :class="{
+                            'badge-success': outcome.type === 'agreement',
+                            'badge-warning': outcome.type === 'open_question',
+                            'badge-ghost': outcome.type === 'reflection'
+                          }"
+                        >
+                          <span v-if="outcome.type === 'agreement'">Agreement</span>
+                          <span v-else-if="outcome.type === 'open_question'">Open question</span>
+                          <span v-else>Reflection</span>
+                        </span>
+                        <span v-if="outcome.roomTopic" class="truncate max-w-[180px] md:max-w-[260px]">
+                          {{ outcome.roomTopic }}
+                        </span>
+                      </div>
+                      <span class="badge badge-ghost badge-xs" v-if="outcome.roomActive">Active room</span>
+                      <span class="badge badge-ghost badge-xs" v-else>Closed room</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-3 flex justify-center">
+                <button
+                  class="btn btn-ghost btn-xs"
+                  :disabled="!hasMoreOutcomes || outcomeLoading"
+                  @click="loadMoreOutcomes"
+                >
+                  Load more
+                </button>
+              </div>
+            </div>
+          </div>
+
           <!-- Tabs -->
           <div class="flex items-center justify-between">
             <div class="join">

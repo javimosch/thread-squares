@@ -6,8 +6,13 @@ createApp({
     const feed = ref([]);
     const stats = ref(null);
     const recentClosed = ref([]);
-    const activeTab = ref('feed'); // 'feed' or 'rooms'
+    const activeTab = ref('feed'); // 'feed' | 'rooms' | 'closed'
     const closedRooms = ref([]);
+    const outcomeFeed = ref([]);
+    const outcomeFeedPage = ref(1);
+    const hasMoreOutcomes = ref(true);
+    const outcomeSearchQuery = ref('');
+    const outcomeLoading = ref(false);
     const feedPage = ref(1);
     const roomsPage = ref(1);
     const closedRoomsPage = ref(1);
@@ -46,6 +51,40 @@ createApp({
         feedPage.value = page;
       } catch (err) {
         console.error('Failed to load feed:', err);
+      }
+    };
+
+    const loadOutcomeFeed = async ({ page = 1, append = false, q = '' } = {}) => {
+      outcomeLoading.value = true;
+      try {
+        const params = new URLSearchParams({
+          limit: '10',
+          offset: String((page - 1) * 10)
+        });
+
+        let url = '/api/outcomes';
+        if (q && q.trim().length > 0) {
+          params.set('q', q.trim());
+          url = '/api/outcomes/search';
+        }
+
+        const res = await fetch(`${url}?${params.toString()}`);
+        const data = await res.json();
+        const items = data.outcomes || [];
+
+        if (append) {
+          outcomeFeed.value = [...outcomeFeed.value, ...items];
+        } else {
+          outcomeFeed.value = items;
+        }
+
+        const hasMore = !!data.hasMore;
+        hasMoreOutcomes.value = hasMore;
+        outcomeFeedPage.value = page;
+      } catch (err) {
+        console.error('Failed to load outcomes:', err);
+      } finally {
+        outcomeLoading.value = false;
       }
     };
 
@@ -109,6 +148,12 @@ createApp({
       loadFeed({ page: nextPage, append: true });
     };
 
+    const loadMoreOutcomes = () => {
+      if (!hasMoreOutcomes.value) return;
+      const nextPage = outcomeFeedPage.value + 1;
+      loadOutcomeFeed({ page: nextPage, append: true, q: outcomeSearchQuery.value });
+    };
+
     const loadMoreRooms = () => {
       if (!hasMoreRooms.value) return;
       const nextPage = roomsPage.value + 1;
@@ -160,9 +205,11 @@ createApp({
       loadFeed({ page: 1 });
       loadRooms({ page: 1 });
       loadClosedRooms({ page: 1 });
+      loadOutcomeFeed({ page: 1 });
       // Auto-refresh
       setInterval(() => loadFeed({ page: 1 }), 15000);
       setInterval(() => loadRooms({ page: 1 }), 30000);
+      setInterval(() => loadOutcomeFeed({ page: 1, q: outcomeSearchQuery.value }), 60000);
     });
 
     return {
@@ -175,9 +222,14 @@ createApp({
       roomsPage,
       closedRooms,
       closedRoomsPage,
+      outcomeFeed,
+      outcomeFeedPage,
       hasMoreFeed,
       hasMoreRooms,
       hasMoreClosedRooms,
+      hasMoreOutcomes,
+      outcomeSearchQuery,
+      outcomeLoading,
       loading,
       creating,
       newTopic,
@@ -188,8 +240,10 @@ createApp({
       loadRooms,
       loadClosedRooms,
       loadMoreFeed,
+      loadMoreOutcomes,
       loadMoreRooms,
       loadMoreClosedRooms,
+      loadOutcomeFeed,
       createRoom,
       joinByCode
     };
