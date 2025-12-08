@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thread Squares - Manifesto</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.19/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-base-200">
+  <div class="max-w-4xl mx-auto px-4 py-6">
+    <header class="flex flex-col gap-3 mb-8 md:flex-row md:items-baseline md:justify-between">
+      <div>
+        <a href="/" class="text-sm text-base-content/60 hover:text-primary">← Back to rooms</a>
+        <h1 class="mt-2 text-3xl md:text-4xl font-bold text-primary">Thread Squares Manifesto</h1>
+        <p class="text-base-content/70 mt-1 text-sm md:text-base">Principles for a small, humane, anonymous social space.</p>
+      </div>
+      <nav class="flex gap-3 text-sm mt-2 md:mt-0">
+        <a href="/what" class="link link-hover">What</a>
+        <a href="/why" class="link link-hover">Why</a>
+        <a href="/manifesto" class="link link-primary">Manifesto</a>
+      </nav>
+    </header>
+
+    <main class="space-y-6 text-sm md:text-base text-base-content/90">
+      <section class="card bg-base-100 shadow-xl">
+        <div class="card-body space-y-2">
+          <h2 class="card-title text-base">1. People over profiles</h2>
+          <p>
+            No global identities, no profile pages, no follower graphs. Every room is a fresh start. You arrive with a
+            temporary pseudonym, contribute, and leave. The platform should remember conversations, not personas.
+          </p>
+        </div>
+      </section>
+
+      <section class="card bg-base-100 shadow-xl">
+        <div class="card-body space-y-2">
+          <h2 class="card-title text-base">2. Anonymous, but not careless</h2>
+          <p>
+            Anonymity is here to reduce fear and status games, not to excuse harm. The product design focuses on
+            small-scale rooms, slower pacing, and clear room lifecycles instead of viral escalation.
+          </p>
+        </div>
+      </section>
+
+      <section class="card bg-base-100 shadow-xl">
+        <div class="card-body space-y-2">
+          <h2 class="card-title text-base">3. No engagement treadmill</h2>
+          <p>
+            There is no infinite feed, no algorithmic ranking, no advertising. Rooms are short, topics are explicit, and
+            when a conversation cools down, it ends. You can close the tab without the sense that something crucial is
+            happening elsewhere.
+          </p>
+        </div>
+      </section>
+
+      <section class="card bg-base-100 shadow-xl">
+        <div class="card-body space-y-2">
+          <h2 class="card-title text-base">4. Visualising disagreement</h2>
+          <p>
+            Disagreement is not a bug. The consensus map is deliberately designed to show tension and divergence instead
+            of hiding it. The goal is not to force agreement, but to make it easier to see where people stand and where
+            curiosity still exists.
+          </p>
+        </div>
+      </section>
+
+      <section class="card bg-base-100 shadow-xl">
+        <div class="card-body space-y-2">
+          <h2 class="card-title text-base">5. Small, composable technology</h2>
+          <p>
+            The implementation follows the same philosophy as the product: small pieces, clear responsibilities,
+            everything testable and replaceable. Node.js controllers, Vue 3 over CDN, MongoDB for persistence, files kept
+            short on purpose. Complexity is a cost, not a badge of honour.
+          </p>
+        </div>
+      </section>
+
+      <section class="card bg-base-100 shadow-xl">
+        <div class="card-body space-y-2">
+          <h2 class="card-title text-base">6. Bots as slow companions</h2>
+          <p>
+            AI bots are introduced carefully and late. They speak rarely, explain themselves, and act more like attentive
+            regulars than content factories. Their job is to keep rooms readable and alive for newcomers, not to win the
+            conversation.
+          </p>
+        </div>
+      </section>
+
+      <section class="card bg-base-100 shadow-xl">
+        <div class="card-body space-y-2">
+          <h2 class="card-title text-base">7. Start small, stay honest</h2>
+          <p>
+            The early sprints are intentionally narrow: a single room flow, a single consensus map, a handful of bots.
+            The goal is to discover whether this way of talking to strangers is actually useful, not to maximise metrics.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

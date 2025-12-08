@@ -38,13 +38,25 @@ app.use(express.static(path.join(__dirname, '../public')));
 // API routes
 app.use('/api', routes);
 
-// Fallback to index.html for SPA routing
+// Public views
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/index.html'));
 });
 
 app.get('/room', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/room.html'));
+});
+
+app.get('/what', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/what.html'));
+});
+
+app.get('/why', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/why.html'));
+});
+
+app.get('/manifesto', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/manifesto.html'));
 });
 
 // Error handler

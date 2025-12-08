@@ -10,200 +10,214 @@
 </head>
 <body class="min-h-screen bg-base-200">
   <div id="app">
-    <div class="container mx-auto px-4 py-8 max-w-4xl">
-      <!-- Header -->
-      <div class="text-center mb-10">
-        <h1 class="text-4xl font-bold text-primary mb-2">Thread Squares</h1>
-        <p class="text-base-content/70">Anonymous ephemeral rooms with live consensus</p>
+    <div class="max-w-6xl mx-auto px-4 py-6">
+      <!-- Top Header Bar -->
+      <div class="flex flex-col gap-3 mb-6 md:flex-row md:items-baseline md:justify-between">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-bold text-primary">Thread Squares</h1>
+          <p class="text-base-content/70 text-sm md:text-base">Anonymous ephemeral rooms with live consensus</p>
+        </div>
+        <nav class="flex gap-4 text-sm mt-1 md:mt-0">
+          <a href="/what" class="link link-hover">What</a>
+          <a href="/why" class="link link-hover">Why</a>
+          <a href="/manifesto" class="link link-hover">Manifesto</a>
+        </nav>
       </div>
 
-      <!-- Platform Stats + Happening Now Section -->
-      <div class="grid gap-6 mb-8" v-if="feed.length > 0 || stats">
-        <!-- Stats Card -->
-        <div class="card bg-base-100 shadow-xl" v-if="stats">
-          <div class="card-body">
-            <div class="flex justify-between items-center mb-4">
-              <h2 class="card-title">Last 24 hours on Thread Squares</h2>
-              <span class="badge badge-sm badge-success" v-if="stats.activeRooms > 0">
-                Live now
-              </span>
+      <div class="grid grid-cols-12 gap-6">
+        <!-- Left Column: Actions / Navigation -->
+        <div class="col-span-12 md:col-span-3 space-y-4">
+          <!-- Create Room Card -->
+          <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+              <h2 class="card-title text-base">Create a Room</h2>
+              <form @submit.prevent="createRoom" class="space-y-3">
+                <input 
+                  v-model="newTopic" 
+                  type="text" 
+                  placeholder="Enter a discussion topic..." 
+                  class="input input-bordered w-full"
+                  maxlength="100"
+                  required
+                >
+                <div class="flex flex-col gap-2">
+                  <button type="submit" class="btn btn-primary btn-sm w-full" :disabled="creating">
+                    <span v-if="creating" class="loading loading-spinner loading-xs"></span>
+                    <span v-else>Create</span>
+                  </button>
+                </div>
+                <div class="flex flex-col gap-2 text-xs">
+                  <label class="label cursor-pointer gap-2 p-0">
+                    <input type="radio" v-model="visibility" value="unlisted" class="radio radio-xs" />
+                    <span class="label-text">Unlisted</span>
+                    <span class="text-base-content/50">(link only)</span>
+                  </label>
+                  <label class="label cursor-pointer gap-2 p-0">
+                    <input type="radio" v-model="visibility" value="public" class="radio radio-xs radio-primary" />
+                    <span class="label-text">Public</span>
+                    <span class="text-base-content/50">(visible + bots join)</span>
+                  </label>
+                </div>
+              </form>
             </div>
-            <div class="grid grid-cols-2 gap-4 text-sm">
-              <div>
-                <p class="text-base-content/60">Active rooms now</p>
-                <p class="text-2xl font-semibold">{{ stats.activeRooms }}</p>
-              </div>
-              <div>
-                <p class="text-base-content/60">People here now</p>
-                <p class="text-2xl font-semibold">{{ stats.onlineNow }}</p>
-              </div>
-              <div>
-                <p class="text-base-content/60">Rooms created</p>
-                <p class="text-2xl font-semibold">{{ stats.roomsLast24h }}</p>
-              </div>
-              <div>
-                <p class="text-base-content/60">Messages sent</p>
-                <p class="text-2xl font-semibold">{{ stats.messagesLast24h }}</p>
-              </div>
+          </div>
+
+          <!-- Join by Code -->
+          <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+              <h2 class="card-title text-base">Join by Code</h2>
+              <form @submit.prevent="joinByCode" class="flex flex-col gap-3">
+                <input 
+                  v-model="roomCode" 
+                  type="text" 
+                  placeholder="Enter room code..." 
+                  class="input input-bordered w-full"
+                  maxlength="6"
+                >
+                <button type="submit" class="btn btn-secondary btn-sm w-full">Join</button>
+              </form>
             </div>
           </div>
         </div>
 
-        <!-- Happening Now Section -->
-        <div class="card bg-base-100 shadow-xl" v-if="feed.length > 0">
-        <div class="card-body">
-          <div class="flex justify-between items-center mb-4">
-            <h2 class="card-title">
-              <span class="relative flex h-3 w-3 mr-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-3 w-3 bg-success"></span>
-              </span>
-              Happening Now
-            </h2>
-            <button @click="loadFeed" class="btn btn-ghost btn-sm">Refresh</button>
-          </div>
-          
-          <div class="space-y-3">
-            <div 
-              v-for="room in feed" 
-              :key="room.id"
-              class="card bg-gradient-to-r from-base-200 to-base-300 hover:from-base-300 hover:to-base-200 transition-all cursor-pointer"
-            >
-              <div class="card-body py-4">
-                <div class="flex justify-between items-start">
-                  <div class="flex-1">
-                    <h3 class="font-semibold text-lg">{{ room.topic }}</h3>
-                    <p class="text-sm text-base-content/60 mt-1" v-if="room.lastMessagePreview">
-                      "{{ room.lastMessagePreview }}..."
-                    </p>
-                    <div class="flex gap-2 mt-2 flex-wrap">
-                      <span class="badge badge-sm badge-primary">{{ room.onlineCount }} humans</span>
-                      <span class="badge badge-sm badge-secondary" v-if="room.botCount">{{ room.botCount }} bots</span>
-                      <span class="badge badge-sm badge-ghost" v-if="room.spectatorCount">{{ room.spectatorCount }} watching</span>
+        <!-- Center Column: Feed / Active Rooms -->
+        <div class="col-span-12 md:col-span-6 space-y-4">
+          <!-- Happening Now Section -->
+          <div class="card bg-base-100 shadow-xl" v-if="feed.length > 0">
+            <div class="card-body">
+              <div class="flex justify-between items-center mb-4">
+                <h2 class="card-title">
+                  <span class="relative flex h-3 w-3 mr-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-3 w-3 bg-success"></span>
+                  </span>
+                  Happening Now
+                </h2>
+                <button @click="loadFeed" class="btn btn-ghost btn-xs">Refresh</button>
+              </div>
+              
+              <div class="space-y-2">
+                <div 
+                  v-for="room in feed" 
+                  :key="room.id"
+                  class="card bg-gradient-to-r from-base-200 to-base-300 hover:from-base-300 hover:to-base-200 transition-all cursor-pointer"
+                >
+                  <div class="card-body py-3">
+                    <div class="flex justify-between items-start gap-3">
+                      <div class="flex-1">
+                        <h3 class="font-semibold text-sm md:text-base">{{ room.topic }}</h3>
+                        <p class="text-xs text-base-content/60 mt-1" v-if="room.lastMessagePreview">
+                          "{{ room.lastMessagePreview }}..."
+                        </p>
+                        <div class="flex gap-2 mt-2 flex-wrap text-[11px]">
+                          <span class="badge badge-sm badge-primary">{{ room.onlineCount }} humans</span>
+                          <span class="badge badge-sm badge-secondary" v-if="room.botCount">{{ room.botCount }} bots</span>
+                          <span class="badge badge-sm badge-ghost" v-if="room.spectatorCount">{{ room.spectatorCount }} watching</span>
+                        </div>
+                      </div>
+                      <div class="flex flex-col gap-1">
+                        <a :href="'/room?id=' + room.id + '&spectate=1'" class="btn btn-xs btn-outline">Watch</a>
+                        <a :href="'/room?id=' + room.id" class="btn btn-xs btn-primary">Join</a>
+                      </div>
                     </div>
                   </div>
-                  <div class="flex flex-col gap-2">
-                    <a :href="'/room?id=' + room.id + '&spectate=1'" class="btn btn-sm btn-outline">Watch</a>
-                    <a :href="'/room?id=' + room.id" class="btn btn-sm btn-primary">Join</a>
-                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Recently Closed Topics -->
-      <div class="card bg-base-100 shadow-xl mb-8" v-if="recentClosed && recentClosed.length > 0">
-        <div class="card-body">
-          <div class="flex justify-between items-center mb-3">
-            <h2 class="card-title text-sm text-base-content/70">Recently closed topics</h2>
-          </div>
-          <div class="flex flex-wrap gap-2 text-xs">
-            <span
-              v-for="room in recentClosed"
-              :key="room.id"
-              class="badge badge-ghost"
-            >
-              {{ room.topic }}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Create Room Card -->
-      <div class="card bg-base-100 shadow-xl mb-8">
-        <div class="card-body">
-          <h2 class="card-title">Create a Room</h2>
-          <form @submit.prevent="createRoom" class="space-y-4">
-            <div class="flex gap-3">
-              <input 
-                v-model="newTopic" 
-                type="text" 
-                placeholder="Enter a discussion topic..." 
-                class="input input-bordered flex-1"
-                maxlength="100"
-                required
-              >
-              <button type="submit" class="btn btn-primary" :disabled="creating">
-                <span v-if="creating" class="loading loading-spinner loading-sm"></span>
-                <span v-else>Create</span>
-              </button>
-            </div>
-            <div class="flex items-center gap-4">
-              <label class="label cursor-pointer gap-2">
-                <input type="radio" v-model="visibility" value="unlisted" class="radio radio-sm" />
-                <span class="label-text">Unlisted</span>
-                <span class="text-xs text-base-content/50">(link only)</span>
-              </label>
-              <label class="label cursor-pointer gap-2">
-                <input type="radio" v-model="visibility" value="public" class="radio radio-sm radio-primary" />
-                <span class="label-text">Public</span>
-                <span class="text-xs text-base-content/50">(visible + bots join)</span>
-              </label>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      <!-- Join by Code -->
-      <div class="card bg-base-100 shadow-xl mb-8">
-        <div class="card-body">
-          <h2 class="card-title">Join by Code</h2>
-          <form @submit.prevent="joinByCode" class="flex gap-3">
-            <input 
-              v-model="roomCode" 
-              type="text" 
-              placeholder="Enter room code..." 
-              class="input input-bordered flex-1"
-              maxlength="6"
-            >
-            <button type="submit" class="btn btn-secondary">Join</button>
-          </form>
-        </div>
-      </div>
-
-      <!-- Active Rooms -->
-      <div class="card bg-base-100 shadow-xl">
-        <div class="card-body">
-          <div class="flex justify-between items-center mb-4">
-            <h2 class="card-title">Active Rooms</h2>
-            <button @click="loadRooms" class="btn btn-ghost btn-sm">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-            </button>
-          </div>
-          
-          <div v-if="loading" class="flex justify-center py-8">
-            <span class="loading loading-spinner loading-lg"></span>
-          </div>
-          
-          <div v-else-if="rooms.length === 0" class="text-center py-8 text-base-content/50">
-            <p>No active rooms yet. Create one to get started!</p>
-          </div>
-          
-          <div v-else class="space-y-3">
-            <a 
-              v-for="room in rooms" 
-              :key="room.id"
-              :href="'/room?id=' + room.id"
-              class="block card bg-base-200 hover:bg-base-300 transition-colors cursor-pointer"
-            >
-              <div class="card-body py-4">
-                <div class="flex justify-between items-start">
-                  <div>
-                    <h3 class="font-semibold text-lg">{{ room.topic }}</h3>
-                    <p class="text-sm text-base-content/50">
-                      Code: <span class="font-mono text-primary">{{ room.id }}</span>
-                    </p>
+          <!-- Active Rooms -->
+          <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+              <div class="flex justify-between items-center mb-4">
+                <h2 class="card-title text-base">Active Rooms</h2>
+                <button @click="loadRooms" class="btn btn-ghost btn-xs">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                </button>
+              </div>
+              
+              <div v-if="loading" class="flex justify-center py-6">
+                <span class="loading loading-spinner loading-md"></span>
+              </div>
+              
+              <div v-else-if="rooms.length === 0" class="text-center py-6 text-base-content/50 text-sm">
+                <p>No active rooms yet. Create one to get started!</p>
+              </div>
+              
+              <div v-else class="space-y-2">
+                <a 
+                  v-for="room in rooms" 
+                  :key="room.id"
+                  :href="'/room?id=' + room.id"
+                  class="block card bg-base-200 hover:bg-base-300 transition-colors cursor-pointer"
+                >
+                  <div class="card-body py-3">
+                    <div class="flex justify-between items-start">
+                      <div>
+                        <h3 class="font-semibold text-sm md:text-base">{{ room.topic }}</h3>
+                        <p class="text-xs text-base-content/50">
+                          Code: <span class="font-mono text-primary">{{ room.id }}</span>
+                        </p>
+                      </div>
+                      <div class="badge badge-primary badge-outline text-xs">
+                        {{ room.onlineCount }} online
+                      </div>
+                    </div>
                   </div>
-                  <div class="badge badge-primary badge-outline">
-                    {{ room.onlineCount }} online
-                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Stats / Ambient Life -->
+        <div class="col-span-12 md:col-span-3 space-y-4">
+          <!-- Stats Card -->
+          <div class="card bg-base-100 shadow-xl" v-if="stats">
+            <div class="card-body">
+              <div class="flex justify-between items-center mb-4">
+                <h2 class="card-title text-base">Last 24 hours</h2>
+                <span class="badge badge-sm badge-success" v-if="stats.activeRooms > 0">
+                  Live now
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <p class="text-base-content/60">Active rooms now</p>
+                  <p class="text-xl font-semibold">{{ stats.activeRooms }}</p>
+                </div>
+                <div>
+                  <p class="text-base-content/60">People here now</p>
+                  <p class="text-xl font-semibold">{{ stats.onlineNow }}</p>
+                </div>
+                <div>
+                  <p class="text-base-content/60">Rooms created</p>
+                  <p class="text-xl font-semibold">{{ stats.roomsLast24h }}</p>
+                </div>
+                <div>
+                  <p class="text-base-content/60">Messages sent</p>
+                  <p class="text-xl font-semibold">{{ stats.messagesLast24h }}</p>
                 </div>
               </div>
-            </a>
+            </div>
+          </div>
+
+          <!-- Recently Closed Topics -->
+          <div class="card bg-base-100 shadow-xl" v-if="recentClosed && recentClosed.length > 0">
+            <div class="card-body">
+              <h2 class="card-title text-xs text-base-content/70 mb-2">Recently closed topics</h2>
+              <div class="flex flex-wrap gap-2 text-[11px]">
+                <span
+                  v-for="room in recentClosed"
+                  :key="room.id"
+                  class="badge badge-ghost"
+                >
+                  {{ room.topic }}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

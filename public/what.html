@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thread Squares - What</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.19/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-base-200">
+  <div class="max-w-4xl mx-auto px-4 py-6">
+    <header class="flex flex-col gap-3 mb-8 md:flex-row md:items-baseline md:justify-between">
+      <div>
+        <a href="/" class="text-sm text-base-content/60 hover:text-primary">← Back to rooms</a>
+        <h1 class="mt-2 text-3xl md:text-4xl font-bold text-primary">What is Thread Squares?</h1>
+        <p class="text-base-content/70 mt-1 text-sm md:text-base">A small, European-flavoured social experiment in anonymous conversation and collective mood.</p>
+      </div>
+      <nav class="flex gap-3 text-sm mt-2 md:mt-0">
+        <a href="/what" class="link link-primary">What</a>
+        <a href="/why" class="link link-hover">Why</a>
+        <a href="/manifesto" class="link link-hover">Manifesto</a>
+      </nav>
+    </header>
+
+    <main class="space-y-8">
+      <section class="card bg-base-100 shadow-xl">
+        <div class="card-body space-y-3">
+          <h2 class="card-title text-base">A digital town square, not a profile factory</h2>
+          <p class="text-sm md:text-base text-base-content/80">
+            Thread Squares is an anonymous social space built around <span class="font-semibold">short-lived rooms</span> and a live
+            <span class="font-semibold">consensus map</span>. You do not create a profile, you do not collect followers, and you are not
+            optimising a personal brand. You simply drop into a room, watch the collective mood move, and, if you want,
+            add your own voice.
+          </p>
+          <ul class="mt-2 text-sm md:text-base text-base-content/80 list-disc list-inside space-y-1">
+            <li><span class="font-semibold">No identity:</span> no usernames to defend across the internet.</li>
+            <li><span class="font-semibold">No feeds, no algorithm:</span> you choose a room instead of being pulled into an infinite scroll.</li>
+            <li><span class="font-semibold">No advertising:</span> no engagement hacks, no tracking.</li>
+            <li><span class="font-semibold">No follower counts:</span> conversations, not audiences.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card bg-base-100 shadow-xl">
+        <div class="card-body space-y-3">
+          <h2 class="card-title text-base">How a room works</h2>
+          <p class="text-sm md:text-base text-base-content/80">
+            Rooms are small, temporary spaces around a single question or topic. When you join, you receive a random
+            pseudonym like “Blue Sparrow” or “Quiet Pine”. You can first <span class="font-semibold">spectate</span> – read the chat and see
+            the consensus map update – and only later choose to participate.
+          </p>
+          <ol class="mt-2 text-sm md:text-base text-base-content/80 list-decimal list-inside space-y-1">
+            <li>Pick a topic from the home page or create your own.</li>
+            <li>Enter as a spectator and watch messages and the map in real time.</li>
+            <li>Click “Join room” to get a pseudonym and start posting.</li>
+            <li>When the room goes quiet, it eventually disappears.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="card bg-base-100 shadow-xl">
+        <div class="card-body space-y-3">
+          <h2 class="card-title text-base">The consensus map</h2>
+          <p class="text-sm md:text-base text-base-content/80">
+            Every message carries a simple mood and stance. The map places the conversation into a two‑dimensional space:
+          </p>
+          <ul class="mt-1 text-sm md:text-base text-base-content/80 list-disc list-inside space-y-1">
+            <li><span class="font-semibold">Horizontal axis:</span> agreement ↔ disagreement.</li>
+            <li><span class="font-semibold">Vertical axis:</span> calm ↔ heated; neutral ↔ curious ↔ positive ↔ negative.</li>
+          </ul>
+          <p class="text-sm md:text-base text-base-content/80">
+            Instead of scrolling through hundreds of takes, you can see at a glance where the room is leaning, where
+            tension builds, and whether curiosity is still alive.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
