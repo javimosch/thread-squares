@@ -22,7 +22,7 @@ createApp({
           return;
         }
         roomMeta.value = await res.json();
-        document.title = `${roomMeta.value.topic} - Summary - Thread Squares`;
+        document.title = `${roomMeta.value.topic} - Summary - Stancio`;
       } catch (err) {
         console.error('Failed to load room meta:', err);
         roomMeta.value = null;

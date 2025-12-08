@@ -1,5 +1,5 @@
 {
-  "name": "thread-squares",
+  "name": "stancio",
   "version": "1.0.0",
   "description": "Anonymous ephemeral rooms with live Consensus Map",
   "main": "backend/server.js",

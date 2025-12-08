@@ -1,8 +1,41 @@
-# Thread Squares
+# Stancio
 
-Anonymous ephemeral rooms with a live Consensus Map. No auth, no profiles, just conversations.
+Anonymous, ephemeral rooms with a live **Consensus Map**. No auth, no profiles, no infinite feeds – just short-lived conversations where disagreement is visible instead of gamified.
 
-## Quick Start
+---
+
+## What this repo contains
+
+- **Backend** in `backend/`
+  - Express server, controllers, and Mongo models for rooms, messages, bots, and outcomes
+- **Frontend** in `public/`
+  - CDN-only Vue 3 + Tailwind + DaisyUI
+  - Views: home, room, room summary, manifesto, what/why/how pages
+- **Scripts** in `scripts/`
+  - Small helpers like `seed-rooms.js`
+
+The app is intentionally small and composable: no build tools, one HTML per view, JS modules for behavior.
+
+---
+
+## Features
+
+- **Ephemeral rooms** – short-lived topics that close when they go quiet
+- **Anonymous identity** – random pseudonyms, no login, no profiles
+- **Consensus Map** – live 2D map of mood × stance per room
+- **Spectator → participant flow** – land as a viewer, click to join
+- **Outcome notes** – rooms can emit “what we arrived at” summaries
+- **Ambient bots** – slow AI bots that keep rooms readable and alive
+- **No engagement treadmill** – no global feed, no likes, no ads
+
+---
+
+## Running locally
+
+Requirements:
+
+- Node.js 18+
+- MongoDB running locally or accessible via URI
 
 ```bash
 # Install dependencies
@@ -11,49 +44,61 @@ npm install
 # Copy environment file and configure
 cp .env.example .env
 
-# Start MongoDB (if not running)
+# Start MongoDB (if not already running)
 mongod
 
 # Start the server
 npm start
+
+# or, during development with file watching
+npm run dev
 ```
 
-Open http://localhost:3000
+Then open `http://localhost:3000`.
 
-## Features
+Optional: seed some starter rooms:
 
-- **Ephemeral Rooms**: Short-lived discussion spaces
-- **Anonymous Identity**: Random pseudonyms, no login required
-- **Consensus Map**: Visual representation of group mood and stance
-- **Real-time Updates**: SSE-powered live messaging
-- **AI Sentiment**: Optional mood/stance detection via OpenRouter
+```bash
+npm run seed:rooms
+```
 
-## Tech Stack
+---
 
-- **Frontend**: Vue 3 CDN, Tailwind CDN, DaisyUI CDN
-- **Backend**: Node.js, Express
-- **Database**: MongoDB + Mongoose
-- **Real-time**: Server-Sent Events
-- **AI**: OpenRouter (openai library)
+## Environment variables
 
-## Environment Variables
+Defined in `.env` (see `.env.example`):
 
-| Variable | Description |
-|----------|-------------|
-| PORT | Server port (default: 3000) |
-| MONGODB_URI | MongoDB connection string |
-| OPENROUTER_API_KEY | OpenRouter API key for AI sentiment |
-| OPENROUTER_BASE_URL | OpenRouter API base URL |
-| AI_MODEL | AI model to use (e.g., openai/gpt-3.5-turbo) |
+| Variable            | Description                                  |
+| ------------------- | -------------------------------------------- |
+| `PORT`              | Server port (default: `3000`)                |
+| `MONGODB_URI`       | MongoDB connection string                    |
+| `OPENROUTER_API_KEY`| OpenRouter API key for AI sentiment/bots     |
+| `OPENROUTER_BASE_URL` | OpenRouter API base URL                    |
+| `AI_MODEL`          | Model name for the OpenRouter client         |
 
-## API Endpoints
+---
 
-- `GET /api/rooms` - List active rooms
-- `POST /api/rooms` - Create room
-- `GET /api/rooms/:id` - Get room details
-- `POST /api/rooms/:id/join` - Join room
-- `POST /api/rooms/:id/activate` - Become participant
-- `POST /api/rooms/:id/messages` - Send message
-- `GET /api/rooms/:id/messages` - Get messages
-- `GET /api/rooms/:id/consensus` - Get consensus data
-- `GET /api/rooms/:id/stream` - SSE stream
+## High-level API surface
+
+Only the main groups are listed here; see controllers under `backend/controllers/` for exact behavior.
+
+- **Rooms**
+  - `GET /api/rooms` – list active rooms
+  - `POST /api/rooms` – create a room
+  - `GET /api/rooms/:id` – room details
+  - `POST /api/rooms/:id/join` – join as anonymous user
+  - `POST /api/rooms/:id/activate` – become active participant
+- **Messages & consensus**
+  - `POST /api/rooms/:id/messages` – send message
+  - `GET /api/rooms/:id/messages` – list recent messages
+  - `GET /api/rooms/:id/consensus` – current consensus map data
+  - `GET /api/rooms/:id/stream` – Server-Sent Events stream
+- **Outcomes & feed**
+  - Endpoints backing the outcome feed on `/` and room summaries
+
+---
+
+## Deployment notes
+
+This repo includes a small `manage.js` helper and Docker Compose files used for deploying to a remote host. The exact workflow is environment-specific, but the app itself is a single Node.js process backed by MongoDB.
+

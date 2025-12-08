@@ -118,7 +118,7 @@ createApp({
           return;
         }
         room.value = await res.json();
-        document.title = `${room.value.topic} - Thread Squares`;
+        document.title = `${room.value.topic} - Stancio`;
       } catch (err) {
         console.error('Failed to load room:', err);
         room.value = null;
