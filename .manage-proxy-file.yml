@@ -4,7 +4,7 @@ http:
       entryPoints:
         - https
       service: thread_squares
-      rule: Host(`threadsquares.coolify.intrane.fr`)
+      rule: Host(`stancio.eu`)
       tls:
         certresolver: letsencrypt
   services:

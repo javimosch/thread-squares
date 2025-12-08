@@ -98,7 +98,14 @@ Only the main groups are listed here; see controllers under `backend/controllers
 
 ---
 
+## Support
+
+If you’d like to support the project, you can donate via Buy Me a Coffee:
+
+https://buymeacoffee.com/arancibiajf
+
+---
+
 ## Deployment notes
 
 This repo includes a small `manage.js` helper and Docker Compose files used for deploying to a remote host. The exact workflow is environment-specific, but the app itself is a single Node.js process backed by MongoDB.
-
