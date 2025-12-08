@@ -1,5 +1,6 @@
 const Room = require('../models/Room');
 const Bot = require('../models/Bot');
+const { getPlatformStats } = require('../services/statsService');
 
 const getPublicFeed = async (req, res, next) => {
   try {
@@ -31,8 +32,28 @@ const getPublicFeed = async (req, res, next) => {
         createdAt: room.createdAt
       };
     }));
+
+    const stats = await getPlatformStats();
+
+    const last24h = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    const recentClosed = await Room.find({
+      active: false,
+      lastActivityAt: { $gte: last24h }
+    })
+      .sort({ lastActivityAt: -1 })
+      .limit(10)
+      .select('_id topic lastActivityAt')
+      .lean();
     
-    res.json({ rooms: feed });
+    res.json({
+      rooms: feed,
+      stats,
+      recentClosed: recentClosed.map(r => ({
+        id: r._id,
+        topic: r.topic,
+        lastActivityAt: r.lastActivityAt
+      }))
+    });
   } catch (error) {
     next(error);
   }

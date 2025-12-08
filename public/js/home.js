@@ -4,6 +4,8 @@ createApp({
   setup() {
     const rooms = ref([]);
     const feed = ref([]);
+    const stats = ref(null);
+    const recentClosed = ref([]);
     const loading = ref(true);
     const creating = ref(false);
     const newTopic = ref('');
@@ -16,6 +18,8 @@ createApp({
         const res = await fetch('/api/feed');
         const data = await res.json();
         feed.value = data.rooms || [];
+        stats.value = data.stats || null;
+        recentClosed.value = data.recentClosed || [];
       } catch (err) {
         console.error('Failed to load feed:', err);
       }
@@ -81,6 +85,8 @@ createApp({
     return {
       rooms,
       feed,
+      stats,
+      recentClosed,
       loading,
       creating,
       newTopic,

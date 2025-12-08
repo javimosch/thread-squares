@@ -17,8 +17,40 @@
         <p class="text-base-content/70">Anonymous ephemeral rooms with live consensus</p>
       </div>
 
-      <!-- Happening Now Section -->
-      <div class="card bg-base-100 shadow-xl mb-8" v-if="feed.length > 0">
+      <!-- Platform Stats + Happening Now Section -->
+      <div class="grid gap-6 mb-8" v-if="feed.length > 0 || stats">
+        <!-- Stats Card -->
+        <div class="card bg-base-100 shadow-xl" v-if="stats">
+          <div class="card-body">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="card-title">Last 24 hours on Thread Squares</h2>
+              <span class="badge badge-sm badge-success" v-if="stats.activeRooms > 0">
+                Live now
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <p class="text-base-content/60">Active rooms now</p>
+                <p class="text-2xl font-semibold">{{ stats.activeRooms }}</p>
+              </div>
+              <div>
+                <p class="text-base-content/60">People here now</p>
+                <p class="text-2xl font-semibold">{{ stats.onlineNow }}</p>
+              </div>
+              <div>
+                <p class="text-base-content/60">Rooms created</p>
+                <p class="text-2xl font-semibold">{{ stats.roomsLast24h }}</p>
+              </div>
+              <div>
+                <p class="text-base-content/60">Messages sent</p>
+                <p class="text-2xl font-semibold">{{ stats.messagesLast24h }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Happening Now Section -->
+        <div class="card bg-base-100 shadow-xl" v-if="feed.length > 0">
         <div class="card-body">
           <div class="flex justify-between items-center mb-4">
             <h2 class="card-title">
@@ -57,6 +89,24 @@
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recently Closed Topics -->
+      <div class="card bg-base-100 shadow-xl mb-8" v-if="recentClosed && recentClosed.length > 0">
+        <div class="card-body">
+          <div class="flex justify-between items-center mb-3">
+            <h2 class="card-title text-sm text-base-content/70">Recently closed topics</h2>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span
+              v-for="room in recentClosed"
+              :key="room.id"
+              class="badge badge-ghost"
+            >
+              {{ room.topic }}
+            </span>
           </div>
         </div>
       </div>
