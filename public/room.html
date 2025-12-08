@@ -146,13 +146,22 @@
               <h2 class="card-title text-lg mb-2">Consensus Map</h2>
               
               <!-- Canvas -->
-              <div class="flex justify-center">
+              <div class="flex justify-center relative">
                 <canvas 
                   ref="consensusCanvas" 
                   width="300" 
                   height="300" 
                   class="consensus-canvas bg-base-200"
                 ></canvas>
+                <div 
+                  v-if="hoveredPoint" 
+                  class="absolute bg-base-100 text-xs p-2 rounded shadow border border-base-300 max-w-[200px]"
+                  :style="{ left: (hoveredPoint.canvasX + 10) + 'px', top: (hoveredPoint.canvasY + 10) + 'px' }"
+                >
+                  <div v-if="hoveredPoint.user"><strong>User:</strong> {{ hoveredPoint.user }}</div>
+                  <div><strong>Mood:</strong> {{ hoveredPoint.moodLabel }}</div>
+                  <div><strong>Stance:</strong> {{ hoveredPoint.stanceLabel }}</div>
+                </div>
               </div>
 
               <!-- Legend -->
@@ -183,10 +192,30 @@
               <div class="mt-4" v-if="consensus.distribution">
                 <h3 class="font-medium text-sm mb-2">Mood Distribution</h3>
                 <div class="flex gap-1 flex-wrap">
-                  <span class="badge badge-success badge-sm">+{{ consensus.distribution.mood?.positive || 0 }}</span>
-                  <span class="badge badge-info badge-sm">?{{ consensus.distribution.mood?.curious || 0 }}</span>
-                  <span class="badge badge-ghost badge-sm">○{{ consensus.distribution.mood?.neutral || 0 }}</span>
-                  <span class="badge badge-error badge-sm">-{{ consensus.distribution.mood?.negative || 0 }}</span>
+                  <span 
+                    class="badge badge-success badge-sm"
+                    title="Messages with a positive/supportive mood"
+                  >
+                    +{{ consensus.distribution.mood?.positive || 0 }}
+                  </span>
+                  <span 
+                    class="badge badge-info badge-sm"
+                    title="Messages that are curious, exploratory or asking questions"
+                  >
+                    ?{{ consensus.distribution.mood?.curious || 0 }}
+                  </span>
+                  <span 
+                    class="badge badge-ghost badge-sm"
+                    title="Messages with a neutral tone"
+                  >
+                    ○{{ consensus.distribution.mood?.neutral || 0 }}
+                  </span>
+                  <span 
+                    class="badge badge-error badge-sm"
+                    title="Messages with a negative, critical or worried mood"
+                  >
+                    -{{ consensus.distribution.mood?.negative || 0 }}
+                  </span>
                 </div>
               </div>
 

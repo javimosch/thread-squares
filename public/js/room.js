@@ -15,6 +15,8 @@ createApp({
     const activating = ref(false);
     const chatContainer = ref(null);
     const consensusCanvas = ref(null);
+    const hoveredPoint = ref(null);
+    const canvasPoints = ref([]);
     
     let eventSource = null;
     let canvasCtx = null;
@@ -72,10 +74,12 @@ createApp({
     const loadConsensus = async () => {
       try {
         const res = await fetch(`/api/rooms/${roomId}/consensus`);
-        consensus.value = await res.json();
+        const data = await res.json();
+        console.log('[Consensus] Loaded from API', { roomId, data });
+        consensus.value = data;
         drawConsensusMap();
       } catch (err) {
-        console.error('Failed to load consensus:', err);
+        console.error('[Consensus] Failed to load consensus:', err);
       }
     };
 
@@ -191,6 +195,7 @@ createApp({
       eventSource.addEventListener('consensus_point', (e) => {
         const data = JSON.parse(e.data);
         if (data.payload) {
+          console.log('[Consensus] SSE point received', { roomId, payload: data.payload });
           if (!consensus.value.points) consensus.value.points = [];
           consensus.value.points.push(data.payload);
           consensus.value.messageCount = (consensus.value.messageCount || 0) + 1;
@@ -219,15 +224,65 @@ createApp({
       };
     };
 
+    const findPointAtPosition = (x, y, radius = 12) => {
+      if (!canvasPoints.value || !canvasPoints.value.length) return null;
+      // Iterate from newest to oldest so top-most points win
+      for (let i = canvasPoints.value.length - 1; i >= 0; i--) {
+        const p = canvasPoints.value[i];
+        const dx = x - p.x;
+        const dy = y - p.y;
+        if (Math.sqrt(dx * dx + dy * dy) <= radius) {
+          return p;
+        }
+      }
+      return null;
+    };
+
+    const handleCanvasMouseMove = (event) => {
+      if (!consensusCanvas.value) return;
+      const rect = consensusCanvas.value.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      const point = findPointAtPosition(x, y);
+      if (point) {
+        hoveredPoint.value = {
+          ...point,
+          canvasX: x,
+          canvasY: y
+        };
+      } else {
+        hoveredPoint.value = null;
+      }
+    };
+
+    const handleCanvasMouseLeave = () => {
+      hoveredPoint.value = null;
+    };
+
     const initCanvas = () => {
       if (consensusCanvas.value) {
         canvasCtx = consensusCanvas.value.getContext('2d');
-        drawConsensusMap();
+        console.log('[Consensus] Canvas initialized', {
+          width: consensusCanvas.value.width,
+          height: consensusCanvas.value.height,
+          hasContext: !!canvasCtx
+        });
+        consensusCanvas.value.addEventListener('mousemove', handleCanvasMouseMove);
+        consensusCanvas.value.addEventListener('mouseleave', handleCanvasMouseLeave);
       }
     };
 
     const drawConsensusMap = () => {
-      if (!canvasCtx) return;
+      if (!canvasCtx) {
+        // Attempt lazy initialization in case the canvas became available
+        if (consensusCanvas.value) {
+          canvasCtx = consensusCanvas.value.getContext('2d');
+        }
+        if (!canvasCtx) {
+          console.warn('[Consensus] drawConsensusMap called without canvas context');
+          return;
+        }
+      }
       
       const canvas = consensusCanvas.value;
       const width = canvas.width;
@@ -237,6 +292,7 @@ createApp({
       
       // Clear canvas
       canvasCtx.clearRect(0, 0, width, height);
+      canvasCtx.globalAlpha = 1;
       
       // Draw grid
       canvasCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
@@ -263,32 +319,69 @@ createApp({
       canvasCtx.fillText('Negative', 5, 25);
       
       const points = consensus.value.points || [];
+      canvasPoints.value = [];
+      console.log('[Consensus] Drawing map', {
+        roomId,
+        pointCount: points.length,
+        center: consensus.value.center,
+        tension: consensus.value.tension
+      });
+      if (!points.length) {
+        console.log('[Consensus] No points to draw, exiting drawConsensusMap');
+        return;
+      }
       
-      // Draw points with some jitter for overlapping
+      // For small numbers of points, make them more prominent and avoid jitter
+      const isSmallSample = points.length <= 5;
+      const baseRadius = isSmallSample ? 10 : 6;
+      const maxJitter = isSmallSample ? 0 : 10;
+      
+      // Draw points with optional jitter for overlapping
       const pointCounts = {};
       points.forEach((point, i) => {
         const key = `${point.x},${point.y}`;
         pointCounts[key] = (pointCounts[key] || 0) + 1;
         
         // Convert coordinates (-1 to 1) to canvas pixels
-        const jitter = (Math.random() - 0.5) * 10;
+        const jitter = (Math.random() - 0.5) * maxJitter;
         const x = centerX + (point.x * (width / 2 - 20)) + jitter;
         const y = centerY - (point.y * (height / 2 - 20)) + jitter;
         
-        // Determine color based on mood
-        let color = 'rgba(148, 163, 184, 0.7)'; // neutral gray
-        if (point.y > 0.3) color = 'rgba(34, 197, 94, 0.7)'; // positive green
-        else if (point.y < -0.3) color = 'rgba(239, 68, 68, 0.7)'; // negative red
-        else if (point.y > 0) color = 'rgba(59, 130, 246, 0.7)'; // curious blue
+        // Determine color and labels based on mood (mapped from y value)
+        let color = 'rgba(148, 163, 184, 0.9)'; // neutral gray
+        let moodLabel = 'neutral';
+        if (point.y > 0.3) {
+          color = 'rgba(34, 197, 94, 0.9)'; // positive green
+          moodLabel = 'positive';
+        } else if (point.y < -0.3) {
+          color = 'rgba(239, 68, 68, 0.9)'; // negative red
+          moodLabel = 'negative';
+        } else if (point.y > 0) {
+          color = 'rgba(59, 130, 246, 0.9)'; // curious blue
+          moodLabel = 'curious';
+        }
+
+        // Determine stance based on x value
+        let stanceLabel = 'mixed';
+        if (point.x > 0.3) stanceLabel = 'agree';
+        else if (point.x < -0.3) stanceLabel = 'disagree';
+        
+        // Newer points slightly more opaque
+        const age = (points.length - i) / points.length;
+        canvasCtx.globalAlpha = 0.4 + (age * 0.6);
         
         canvasCtx.beginPath();
-        canvasCtx.arc(x, y, 6, 0, Math.PI * 2);
+        canvasCtx.arc(x, y, baseRadius, 0, Math.PI * 2);
         canvasCtx.fillStyle = color;
         canvasCtx.fill();
-        
-        // Fade older points
-        const age = (points.length - i) / points.length;
-        canvasCtx.globalAlpha = 0.3 + (age * 0.7);
+
+        canvasPoints.value.push({
+          x,
+          y,
+          moodLabel,
+          stanceLabel,
+          user: point.user || null
+        });
       });
       
       canvasCtx.globalAlpha = 1;
@@ -332,11 +425,13 @@ createApp({
           loadConsensus()
         ]);
         
-        initCanvas();
         connectSSE();
       }
       
       loading.value = false;
+      await nextTick();
+      initCanvas();
+      drawConsensusMap();
     });
 
     onUnmounted(() => {
@@ -364,6 +459,7 @@ createApp({
       activating,
       chatContainer,
       consensusCanvas,
+      hoveredPoint,
       formatTime,
       getBubbleClass,
       activate,
