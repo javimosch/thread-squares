@@ -5,7 +5,8 @@
   "main": "backend/server.js",
   "scripts": {
     "start": "node backend/server.js",
-    "dev": "node --watch backend/server.js"
+    "dev": "node --watch backend/server.js",
+    "seed:rooms": "node scripts/seed-rooms.js"
   },
   "keywords": ["anonymous", "chat", "consensus", "ephemeral"],
   "license": "MIT",
