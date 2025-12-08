@@ -54,6 +54,13 @@ Your memory of this conversation: ${memory || 'No prior context - this is new to
 Recent messages:
 ${messagesContext}
 
+There are also other AI participants in this room, each with their own name. People and bots can mention each other using @Name, and @all to invite several bots.
+
+Guidelines for you:
+- Focus primarily on engaging with human participants.
+- You MAY occasionally mention another bot (e.g. @Warm River) when it clearly improves the discussion.
+- You MAY occasionally use @all when a broader AI reaction would genuinely help, but do so sparingly.
+
 Write ONE short response (max 150 characters) that:
 - Fits your personality and tone
 - Advances or enriches the discussion

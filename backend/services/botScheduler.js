@@ -5,7 +5,8 @@ const {
   getBotsReadyToRespond, 
   updateBotCooldown, 
   incrementBotStats,
-  canBotReply 
+  canBotReply,
+  getBotsInRoom
 } = require('./botService');
 const { generateBotResponse, updateBotRoomMemory } = require('./botResponseService');
 const { broadcastToRoom } = require('../controllers/sseController');
@@ -61,6 +62,8 @@ const canMakeCompletion = () => {
 const getRandomDelay = (minMinutes, maxMinutes) => {
   return Math.floor(Math.random() * (maxMinutes - minMinutes + 1)) + minMinutes;
 };
+
+const BOT_BOT_TAGS_MODE = process.env.BOT_BOT_TAGS_MODE || 'limited'; // off | limited | unlimited
 
 const respondInRoom = async (bot, roomId) => {
   // Check room is still active
@@ -119,6 +122,68 @@ const respondInRoom = async (bot, roomId) => {
     type: 'consensus_point',
     payload: getLatestConsensusPoint(messageData)
   });
+
+  // Allow bots to tag each other using @Name / @all with guards
+  if (BOT_BOT_TAGS_MODE !== 'off') {
+    try {
+      const botsInRoom = await getBotsInRoom(roomId);
+      if (botsInRoom && botsInRoom.length > 0) {
+        const lowerText = (response.content || '').toLowerCase();
+
+        const botsToTrigger = new Map();
+
+        // Individual bot mention: @OtherBotName (never self)
+        const mentionedBot = botsInRoom.find(otherBot => {
+          if (!otherBot.name) return false;
+          const name = otherBot.name.toLowerCase();
+          if (otherBot._id.toString() === bot._id.toString()) return false;
+          return lowerText.includes(`@${name}`);
+        });
+
+        if (mentionedBot) {
+          botsToTrigger.set(mentionedBot._id.toString(), mentionedBot);
+        }
+
+        // @all from bots: fanout is guarded by BOT_BOT_TAGS_MODE
+        if (lowerText.includes('@all')) {
+          let maxBots = Math.min(botsInRoom.length, 3);
+
+          if (BOT_BOT_TAGS_MODE === 'limited') {
+            // In limited mode, bots can at most trigger one other bot via @all
+            maxBots = 1;
+          }
+
+          const count = Math.max(1, Math.min(maxBots, botsInRoom.length));
+
+          const shuffled = [...botsInRoom].sort(() => Math.random() - 0.5);
+          let added = 0;
+          for (const otherBot of shuffled) {
+            if (!otherBot || otherBot._id.toString() === bot._id.toString()) continue;
+            botsToTrigger.set(otherBot._id.toString(), otherBot);
+            added++;
+            if (added >= count) break;
+          }
+        }
+
+        if (botsToTrigger.size > 0) {
+          const minDelaySeconds = 30;
+          const maxDelaySeconds = 120;
+
+          for (const targetBot of botsToTrigger.values()) {
+            const delaySeconds = Math.floor(Math.random() * (maxDelaySeconds - minDelaySeconds + 1)) + minDelaySeconds;
+
+            setTimeout(() => {
+              triggerBotResponseInRoom(targetBot._id, roomId).catch(err => {
+                console.error('Fast bot-bot reply failed:', err.message);
+              });
+            }, delaySeconds * 1000);
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Error scheduling bot-bot fast replies:', error.message);
+    }
+  }
 
   // Update bot stats and cooldown
   await incrementBotStats(bot._id);
