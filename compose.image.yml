@@ -1,7 +1,7 @@
 version: "3.9"
 
 services:
-  portal:
+  app``:
     container_name: thread_squares
     image: javimosch/threadsquares:latest
     pull_policy: always
@@ -17,3 +17,9 @@ services:
       - /app/node_modules
     restart: unless-stopped
     command: ["node", "backend/server.js"]
+    networks:
+      - coolify-shared
+
+networks:
+  coolify-shared:
+    external: true
