@@ -13,6 +13,7 @@ router.get('/feed', feedController.getPublicFeed);
 
 // Room routes
 router.get('/rooms', roomController.listRooms);
+router.get('/rooms/inactive', roomController.listInactiveRooms);
 router.post('/rooms', roomController.createRoom);
 router.get('/rooms/:id', roomController.getRoom);
 router.post('/rooms/:id/join', roomController.joinRoom);

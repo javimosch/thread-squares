@@ -4,8 +4,41 @@ const { autoAssignBotsToRoom, getBotsInRoom } = require('../services/botService'
 
 const listRooms = async (req, res, next) => {
   try {
-    const rooms = await roomService.getActiveRooms();
-    res.json({ rooms });
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 50);
+
+    const { rooms, total } = await roomService.getActiveRoomsPaged(page, limit);
+
+    res.json({
+      rooms,
+      pagination: {
+        page,
+        limit,
+        total,
+        hasMore: page * limit < total
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const listInactiveRooms = async (req, res, next) => {
+  try {
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 50);
+
+    const { rooms, total } = await roomService.getInactiveRoomsPaged(page, limit);
+
+    res.json({
+      rooms,
+      pagination: {
+        page,
+        limit,
+        total,
+        hasMore: page * limit < total
+      }
+    });
   } catch (error) {
     next(error);
   }
@@ -186,6 +219,7 @@ const spectateRoom = async (req, res, next) => {
 
 module.exports = {
   listRooms,
+  listInactiveRooms,
   createRoom,
   getRoom,
   joinRoom,

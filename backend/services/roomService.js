@@ -29,21 +29,70 @@ const createRoom = async (topic, visibility = 'unlisted') => {
   return room;
 };
 
-const getActiveRooms = async () => {
-  const rooms = await Room.find({ active: true })
-    .sort({ lastActivityAt: -1 })
-    .limit(50)
-    .lean();
+const getActiveRoomsPaged = async (page = 1, limit = 50) => {
+  const pageNum = Math.max(page, 1);
+  const pageLimit = Math.max(Math.min(limit, 100), 1);
+  const skip = (pageNum - 1) * pageLimit;
+
+  const filter = { active: true };
+
+  const [rooms, total] = await Promise.all([
+    Room.find(filter)
+      .sort({ lastActivityAt: -1 })
+      .skip(skip)
+      .limit(pageLimit)
+      .lean(),
+    Room.countDocuments(filter)
+  ]);
   
-  return rooms.map(r => ({
-    id: r._id,
-    topic: r.topic,
-    visibility: r.visibility || 'unlisted',
-    onlineCount: r.onlineCount,
-    spectatorCount: r.spectatorCount || 0,
-    botCount: r.bots?.length || 0,
-    createdAt: r.createdAt
-  }));
+  return {
+    rooms: rooms.map(r => ({
+      id: r._id,
+      topic: r.topic,
+      visibility: r.visibility || 'unlisted',
+      onlineCount: r.onlineCount,
+      spectatorCount: r.spectatorCount || 0,
+      botCount: r.bots?.length || 0,
+      createdAt: r.createdAt
+    })),
+    total
+  };
+};
+
+const getInactiveRoomsPaged = async (page = 1, limit = 50) => {
+  const pageNum = Math.max(page, 1);
+  const pageLimit = Math.max(Math.min(limit, 100), 1);
+  const skip = (pageNum - 1) * pageLimit;
+
+  const filter = { active: false };
+
+  const [rooms, total] = await Promise.all([
+    Room.find(filter)
+      .sort({ lastActivityAt: -1 })
+      .skip(skip)
+      .limit(pageLimit)
+      .lean(),
+    Room.countDocuments(filter)
+  ]);
+
+  return {
+    rooms: rooms.map(r => ({
+      id: r._id,
+      topic: r.topic,
+      visibility: r.visibility || 'unlisted',
+      onlineCount: r.onlineCount,
+      spectatorCount: r.spectatorCount || 0,
+      botCount: r.bots?.length || 0,
+      createdAt: r.createdAt,
+      lastActivityAt: r.lastActivityAt
+    })),
+    total
+  };
+};
+
+const getActiveRooms = async () => {
+  const { rooms } = await getActiveRoomsPaged(1, 50);
+  return rooms;
 };
 
 const getRoom = async (roomId) => {
@@ -198,6 +247,8 @@ const initializeParticipants = async () => {
 module.exports = {
   createRoom,
   getActiveRooms,
+  getActiveRoomsPaged,
+  getInactiveRoomsPaged,
   getRoom,
   joinRoom,
   activateParticipant,

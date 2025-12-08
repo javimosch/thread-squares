@@ -4,13 +4,23 @@ const { getPlatformStats } = require('../services/statsService');
 
 const getPublicFeed = async (req, res, next) => {
   try {
-    const rooms = await Room.find({
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 50);
+    const skip = (page - 1) * limit;
+
+    const baseFilter = {
       active: true,
       visibility: 'public'
-    })
-      .sort({ lastActivityAt: -1 })
-      .limit(20)
-      .lean();
+    };
+
+    const [rooms, total] = await Promise.all([
+      Room.find(baseFilter)
+        .sort({ lastActivityAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+      Room.countDocuments(baseFilter)
+    ]);
     
     // Enrich with bot names
     const feed = await Promise.all(rooms.map(async (room) => {
@@ -52,7 +62,13 @@ const getPublicFeed = async (req, res, next) => {
         id: r._id,
         topic: r.topic,
         lastActivityAt: r.lastActivityAt
-      }))
+      })),
+      pagination: {
+        page,
+        limit,
+        total,
+        hasMore: page * limit < total
+      }
     });
   } catch (error) {
     next(error);
