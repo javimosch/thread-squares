@@ -9,12 +9,14 @@ const getPlatformStats = async () => {
     activeRooms,
     roomsLast24h,
     messagesLast24h,
-    activeRoomDocs
+    activeRoomDocs,
+    quietRoomsLast24h
   ] = await Promise.all([
     Room.countDocuments({ active: true }),
     Room.countDocuments({ createdAt: { $gte: last24h } }),
     Message.countDocuments({ createdAt: { $gte: last24h } }),
-    Room.find({ active: true }).select('onlineCount spectatorCount').lean()
+    Room.find({ active: true }).select('onlineCount spectatorCount').lean(),
+    Room.countDocuments({ active: false, lastActivityAt: { $gte: last24h } })
   ]);
 
   const onlineNow = activeRoomDocs.reduce((sum, r) => {
@@ -27,7 +29,8 @@ const getPlatformStats = async () => {
     activeRooms,
     roomsLast24h,
     messagesLast24h,
-    onlineNow
+    onlineNow,
+    quietRoomsLast24h
   };
 };
 
