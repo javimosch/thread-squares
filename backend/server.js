@@ -3,6 +3,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 const connectDB = require('./config/db');
 const routes = require('./routes');
 const errorHandler = require('./middleware/errorHandler');
@@ -12,6 +13,7 @@ const { seedBots } = require('./services/botSeedService');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const UMAMI_SCRIPT = process.env.UMAMI_SCRIPT || '';//
 
 // Middleware
 app.use(cors());
@@ -33,39 +35,67 @@ app.use((req, res, next) => {
 });
 
 // Serve static files
-app.use(express.static(path.join(__dirname, '../public')));
+
+
+// Helper to send HTML with optional Umami injection
+const sendHtmlWithUmami = (res, relativePath) => {
+  const filePath = path.join(__dirname, '../public', relativePath);
+
+  // If no script configured, fall back to regular sendFile
+  if (!UMAMI_SCRIPT) {
+    return res.sendFile(filePath);
+  }
+
+  fs.readFile(filePath, 'utf8', (err, data) => {
+    if (err) {
+      // On error, fall back to sendFile so we at least serve the page
+      return res.sendFile(filePath);
+    }
+
+    if (data.includes('</head>')) {
+      const injected = data.replace('</head>', `${UMAMI_SCRIPT}\n</head>`);
+      return res.type('html').send(injected);
+    }
+
+    // If no </head> tag, just send the original content
+    console.log('No </head> tag found');
+    return res.type('html').send(data);
+  });
+};
 
 // API routes
 app.use('/api', routes);
 
 // Public views
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/index.html'));
+  sendHtmlWithUmami(res, 'index.html');
 });
 
 app.get('/room', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/room.html'));
+  sendHtmlWithUmami(res, 'room.html');
 });
 
 app.get('/room-summary', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/room-summary.html'));
+  sendHtmlWithUmami(res, 'room-summary.html');
 });
 
 app.get('/what', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/what.html'));
+  sendHtmlWithUmami(res, 'what.html');
 });
 
 app.get('/why', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/why.html'));
+  sendHtmlWithUmami(res, 'why.html');
 });
 
 app.get('/how', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/how.html'));
+  sendHtmlWithUmami(res, 'how.html');
 });
 
 app.get('/manifesto', (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/manifesto.html'));
+  sendHtmlWithUmami(res, 'manifesto.html');
 });
+
+app.use(express.static(path.join(__dirname, '../public')));
 
 // Error handler
 app.use(errorHandler);
