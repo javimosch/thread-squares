@@ -6,6 +6,14 @@ createApp({
     const feed = ref([]);
     const stats = ref(null);
     const recentClosed = ref([]);
+    const activeTab = ref('feed'); // 'feed' or 'rooms'
+    const closedRooms = ref([]);
+    const feedPage = ref(1);
+    const roomsPage = ref(1);
+    const closedRoomsPage = ref(1);
+    const hasMoreFeed = ref(true);
+    const hasMoreRooms = ref(true);
+    const hasMoreClosedRooms = ref(true);
     const loading = ref(true);
     const creating = ref(false);
     const newTopic = ref('');
@@ -13,30 +21,104 @@ createApp({
     const roomCode = ref('');
     const error = ref('');
 
-    const loadFeed = async () => {
+    const loadFeed = async ({ page = 1, append = false } = {}) => {
       try {
-        const res = await fetch('/api/feed');
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: '10'
+        });
+        const res = await fetch(`/api/feed?${params.toString()}`);
         const data = await res.json();
-        feed.value = data.rooms || [];
+        const newRooms = data.rooms || [];
+
+        if (append) {
+          feed.value = [...feed.value, ...newRooms];
+        } else {
+          feed.value = newRooms;
+        }
+
         stats.value = data.stats || null;
         recentClosed.value = data.recentClosed || [];
+
+        const pagination = data.pagination || {};
+        const hasMore = !!pagination.hasMore;
+        hasMoreFeed.value = hasMore;
+        feedPage.value = page;
       } catch (err) {
         console.error('Failed to load feed:', err);
       }
     };
 
-    const loadRooms = async () => {
+    const loadRooms = async ({ page = 1, append = false } = {}) => {
       loading.value = true;
       try {
-        const res = await fetch('/api/rooms');
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: '10'
+        });
+        const res = await fetch(`/api/rooms?${params.toString()}`);
         const data = await res.json();
-        rooms.value = data.rooms || [];
+        const newRooms = data.rooms || [];
+
+        if (append) {
+          rooms.value = [...rooms.value, ...newRooms];
+        } else {
+          rooms.value = newRooms;
+        }
+
+        const pagination = data.pagination || {};
+        const hasMore = !!pagination.hasMore;
+        hasMoreRooms.value = hasMore;
+        roomsPage.value = page;
       } catch (err) {
         error.value = 'Failed to load rooms';
         console.error(err);
       } finally {
         loading.value = false;
       }
+    };
+
+    const loadClosedRooms = async ({ page = 1, append = false } = {}) => {
+      try {
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: '10'
+        });
+        const res = await fetch(`/api/rooms/inactive?${params.toString()}`);
+        const data = await res.json();
+        const newRooms = data.rooms || [];
+
+        if (append) {
+          closedRooms.value = [...closedRooms.value, ...newRooms];
+        } else {
+          closedRooms.value = newRooms;
+        }
+
+        const pagination = data.pagination || {};
+        const hasMore = !!pagination.hasMore;
+        hasMoreClosedRooms.value = hasMore;
+        closedRoomsPage.value = page;
+      } catch (err) {
+        console.error('Failed to load inactive rooms:', err);
+      }
+    };
+
+    const loadMoreFeed = () => {
+      if (!hasMoreFeed.value) return;
+      const nextPage = feedPage.value + 1;
+      loadFeed({ page: nextPage, append: true });
+    };
+
+    const loadMoreRooms = () => {
+      if (!hasMoreRooms.value) return;
+      const nextPage = roomsPage.value + 1;
+      loadRooms({ page: nextPage, append: true });
+    };
+
+    const loadMoreClosedRooms = () => {
+      if (!hasMoreClosedRooms.value) return;
+      const nextPage = closedRoomsPage.value + 1;
+      loadClosedRooms({ page: nextPage, append: true });
     };
 
     const createRoom = async () => {
@@ -75,11 +157,12 @@ createApp({
     };
 
     onMounted(() => {
-      loadFeed();
-      loadRooms();
+      loadFeed({ page: 1 });
+      loadRooms({ page: 1 });
+      loadClosedRooms({ page: 1 });
       // Auto-refresh
-      setInterval(loadFeed, 15000);
-      setInterval(loadRooms, 30000);
+      setInterval(() => loadFeed({ page: 1 }), 15000);
+      setInterval(() => loadRooms({ page: 1 }), 30000);
     });
 
     return {
@@ -87,6 +170,14 @@ createApp({
       feed,
       stats,
       recentClosed,
+      activeTab,
+      feedPage,
+      roomsPage,
+      closedRooms,
+      closedRoomsPage,
+      hasMoreFeed,
+      hasMoreRooms,
+      hasMoreClosedRooms,
       loading,
       creating,
       newTopic,
@@ -95,6 +186,10 @@ createApp({
       error,
       loadFeed,
       loadRooms,
+      loadClosedRooms,
+      loadMoreFeed,
+      loadMoreRooms,
+      loadMoreClosedRooms,
       createRoom,
       joinByCode
     };
