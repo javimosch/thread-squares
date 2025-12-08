@@ -1,0 +1,20 @@
+version: "3.9"
+
+services:
+  portal:
+    container_name: thread_squares
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: javimosch/threadsquares:latest
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    expose:
+      - 3000
+    env_file:
+      - ./.env
+    volumes:
+      - ./:/app/data
+      - /app/node_modules
+    restart: unless-stopped
