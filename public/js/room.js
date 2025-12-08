@@ -14,6 +14,7 @@ createApp({
     const sending = ref(false);
     const activating = ref(false);
     const chatContainer = ref(null);
+    const messageInput = ref(null);
     const consensusCanvas = ref(null);
     const hoveredPoint = ref(null);
     const canvasPoints = ref([]);
@@ -42,6 +43,35 @@ createApp({
       await nextTick();
       if (chatContainer.value) {
         chatContainer.value.scrollTop = chatContainer.value.scrollHeight;
+      }
+    };
+
+    const tagBot = async (botName) => {
+      if (!botName) return;
+      const tag = `@${botName}`;
+      if (!newMessage.value.includes(tag)) {
+        if (newMessage.value && !newMessage.value.endsWith(' ')) {
+          newMessage.value += ' ';
+        }
+        newMessage.value += `${tag} `;
+      }
+      await nextTick();
+      if (messageInput.value) {
+        messageInput.value.focus();
+      }
+    };
+
+    const tagAll = async () => {
+      const tag = '@all';
+      if (!newMessage.value.includes(tag)) {
+        if (newMessage.value && !newMessage.value.endsWith(' ')) {
+          newMessage.value += ' ';
+        }
+        newMessage.value += `${tag} `;
+      }
+      await nextTick();
+      if (messageInput.value) {
+        messageInput.value.focus();
       }
     };
 
@@ -458,13 +488,16 @@ createApp({
       sending,
       activating,
       chatContainer,
+      messageInput,
       consensusCanvas,
       hoveredPoint,
       formatTime,
       getBubbleClass,
       activate,
       sendMessage,
-      joinAsParticipant
+      joinAsParticipant,
+      tagBot,
+      tagAll
     };
   }
 }).mount('#app');

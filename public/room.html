@@ -121,6 +121,7 @@
               <form v-else @submit.prevent="sendMessage" class="mt-4 flex gap-2">
                 <input 
                   v-model="newMessage" 
+                  ref="messageInput"
                   type="text" 
                   placeholder="Type a message..." 
                   class="input input-bordered flex-1"
@@ -221,10 +222,14 @@
 
               <!-- Bots in Room -->
               <div class="mt-4" v-if="room.bots && room.bots.length > 0">
-                <h3 class="font-medium text-sm mb-2">AI Participants</h3>
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-medium text-sm">AI Participants</h3>
+                  <button type="button" class="btn btn-ghost btn-xs" @click="tagAll">@all</button>
+                </div>
                 <div class="space-y-1">
                   <div v-for="bot in room.bots" :key="bot.id" class="flex items-center gap-2 text-sm">
                     <span class="badge badge-secondary badge-xs">BOT</span>
+                    <button type="button" class="btn btn-ghost btn-xs px-1" @click="tagBot(bot.name)">@</button>
                     <span>{{ bot.name }}</span>
                     <span class="text-xs text-base-content/50" v-if="bot.persona">{{ bot.persona.tone }}</span>
                   </div>

@@ -48,28 +48,53 @@ const sendMessage = async (req, res, next) => {
       payload: consensusPoint
     });
 
-    // Schedule a fast bot reply if a bot is mentioned in this message
+    // Schedule fast bot replies when bots are mentioned via @BotName or @all
     try {
       const botsInRoom = await getBotsInRoom(id);
       if (botsInRoom && botsInRoom.length > 0) {
         const lowerText = text.toLowerCase();
 
+        const botsToTrigger = new Map();
+
+        // Individual bot mention: @BotName
         const mentionedBot = botsInRoom.find(bot => {
           if (!bot.name) return false;
           const name = bot.name.toLowerCase();
-          return lowerText.includes(`@${name}`) || lowerText.includes(name);
+          return lowerText.includes(`@${name}`);
         });
 
         if (mentionedBot) {
+          botsToTrigger.set(mentionedBot._id.toString(), mentionedBot);
+        }
+
+        // @all tag: trigger a random subset of bots in the room
+        if (lowerText.includes('@all')) {
+          const maxBots = Math.min(botsInRoom.length, 3);
+          const count = Math.max(1, Math.floor(Math.random() * maxBots) + 1);
+
+          const shuffled = [...botsInRoom].sort(() => Math.random() - 0.5);
+          for (let i = 0; i < count; i++) {
+            const bot = shuffled[i];
+            if (bot) {
+              botsToTrigger.set(bot._id.toString(), bot);
+            }
+          }
+        }
+
+        // Schedule fast replies for selected bots
+        if (botsToTrigger.size > 0) {
           const minDelaySeconds = 30;
           const maxDelaySeconds = 120;
-          const delaySeconds = Math.floor(Math.random() * (maxDelaySeconds - minDelaySeconds + 1)) + minDelaySeconds;
 
-          setTimeout(() => {
-            triggerBotResponseInRoom(mentionedBot._id, id).catch(err => {
-              console.error('Fast bot reply failed:', err.message);
-            });
-          }, delaySeconds * 1000);
+          for (const bot of botsToTrigger.values()) {
+            const delaySeconds = Math.floor(Math.random() * (maxDelaySeconds - minDelaySeconds + 1)) + minDelaySeconds;
+
+            setTimeout(() => {
+              triggerBotResponseInRoom(bot._id, id).catch(err => {
+                console.error('Fast bot reply failed:', err.message);
+              });
+            }, delaySeconds * 1000);
+          }
         }
       }
     } catch (err) {
