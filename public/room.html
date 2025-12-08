@@ -118,7 +118,7 @@
                   <span v-else>Join as Participant</span>
                 </button>
               </div>
-              <form v-else @submit.prevent="sendMessage" class="mt-4 flex gap-2">
+              <form v-else @submit.prevent="sendMessage" class="mt-4 flex flex-col gap-2 sm:flex-row">
                 <input 
                   v-model="newMessage" 
                   ref="messageInput"
@@ -128,7 +128,7 @@
                   maxlength="200"
                   :disabled="sending"
                 >
-                <button type="submit" class="btn btn-primary" :disabled="sending || !newMessage.trim()">
+                <button type="submit" class="btn btn-primary w-full sm:w-auto" :disabled="sending || !newMessage.trim()">
                   <span v-if="sending" class="loading loading-spinner loading-sm"></span>
                   <span v-else>Send</span>
                 </button>
