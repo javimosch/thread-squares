@@ -5,12 +5,15 @@ const consensusController = require('./controllers/consensusController');
 const botController = require('./controllers/botController');
 const feedController = require('./controllers/feedController');
 const outcomeController = require('./controllers/outcomeController');
+const outcomeFeedController = require('./controllers/outcomeFeedController');
 const { streamRoom } = require('./controllers/sseController');
 
 const router = express.Router();
 
 // Feed routes
 router.get('/feed', feedController.getPublicFeed);
+router.get('/outcomes', outcomeFeedController.listOutcomes);
+router.get('/outcomes/search', outcomeFeedController.searchOutcomes);
 
 // Room routes
 router.get('/rooms', roomController.listRooms);
