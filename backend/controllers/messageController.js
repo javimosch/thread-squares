@@ -2,6 +2,8 @@ const messageService = require('../services/messageService');
 const roomService = require('../services/roomService');
 const { getLatestConsensusPoint } = require('../services/consensusService');
 const { broadcastToRoom } = require('./sseController');
+const { getBotsInRoom } = require('../services/botService');
+const { triggerBotResponseInRoom } = require('../services/botScheduler');
 
 const sendMessage = async (req, res, next) => {
   try {
@@ -45,6 +47,34 @@ const sendMessage = async (req, res, next) => {
       type: 'consensus_point',
       payload: consensusPoint
     });
+
+    // Schedule a fast bot reply if a bot is mentioned in this message
+    try {
+      const botsInRoom = await getBotsInRoom(id);
+      if (botsInRoom && botsInRoom.length > 0) {
+        const lowerText = text.toLowerCase();
+
+        const mentionedBot = botsInRoom.find(bot => {
+          if (!bot.name) return false;
+          const name = bot.name.toLowerCase();
+          return lowerText.includes(`@${name}`) || lowerText.includes(name);
+        });
+
+        if (mentionedBot) {
+          const minDelaySeconds = 30;
+          const maxDelaySeconds = 120;
+          const delaySeconds = Math.floor(Math.random() * (maxDelaySeconds - minDelaySeconds + 1)) + minDelaySeconds;
+
+          setTimeout(() => {
+            triggerBotResponseInRoom(mentionedBot._id, id).catch(err => {
+              console.error('Fast bot reply failed:', err.message);
+            });
+          }, delaySeconds * 1000);
+        }
+      }
+    } catch (err) {
+      console.error('Error scheduling fast bot reply:', err.message);
+    }
     
     res.status(201).json(message);
   } catch (error) {
