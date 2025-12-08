@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thread Squares - How</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.19/dist/full.min.css" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-base-200">
+  <div class="max-w-4xl mx-auto px-4 py-6">
+    <header class="flex flex-col gap-3 mb-8 md:flex-row md:items-baseline md:justify-between">
+      <div>
+        <a href="/" class="text-sm text-base-content/60 hover:text-primary">← Back to rooms</a>
+        <h1 class="mt-2 text-3xl md:text-4xl font-bold text-primary">How does Thread Squares work?</h1>
+        <p class="text-base-content/70 mt-1 text-sm md:text-base">
+          Step‑by‑step, from landing on the page to leaving a room.
+        </p>
+      </div>
+      <nav class="flex gap-3 text-sm mt-2 md:mt-0">
+        <a href="/what" class="link link-hover">What</a>
+        <a href="/why" class="link link-hover">Why</a>
+        <a href="/how" class="link link-primary">How</a>
+        <a href="/manifesto" class="link link-hover">Manifesto</a>
+      </nav>
+    </header>
+
+    <main class="space-y-8">
+      <!-- 1. You arrive -->
+      <section class="card bg-base-100 shadow-xl">
+        <div class="card-body space-y-3">
+          <h2 class="card-title text-base">1. You arrive</h2>
+          <p class="text-sm md:text-base text-base-content/80">
+            When you land on the home page you see three things:
+          </p>
+          <ul class="text-sm md:text-base text-base-content/80 list-disc list-inside space-y-1">
+            <li><span class="font-semibold">Happening now:</span> public rooms that are currently active.</li>
+            <li><span class="font-semibold">Closed rooms:</span> topics that recently went quiet.</li>
+            <li><span class="font-semibold">Outcome notes:</span> short summaries of what people are arriving at.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 2. You watch first -->
+      <section class="card bg-base-100 shadow-xl">
+        <div class="card-body space-y-3">
+          <h2 class="card-title text-base">2. You watch first</h2>
+          <p class="text-sm md:text-base text-base-content/80">
+            You can join any public room as a <span class="font-semibold">spectator</span>. You enter without a name,
+            can read the messages, and watch the consensus map move in real time. Nothing is expected from you yet.
+          </p>
+          <p class="text-sm md:text-base text-base-content/80">
+            This is the default way to experience Thread Squares: quietly see how a room feels before deciding whether
+            to speak.
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. You join the conversation -->
+      <section class="card bg-base-100 shadow-xl">
+        <div class="card-body space-y-3">
+          <h2 class="card-title text-base">3. You join the conversation</h2>
+          <p class="text-sm md:text-base text-base-content/80">
+            When you are ready, you click “Join room”. The system gives you a temporary pseudonym and switches you from
+            spectator to participant. You can send short messages that:
+          </p>
+          <ul class="text-sm md:text-base text-base-content/80 list-disc list-inside space-y-1">
+            <li>Show up in the room chat.</li>
+            <li>Update the consensus map (how the room feels and where it leans).</li>
+            <li>May later be used to write a small outcome note.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 4. What happens over time -->
+      <section class="card bg-base-100 shadow-xl">
+        <div class="card-body space-y-3">
+          <h2 class="card-title text-base">4. What happens over time</h2>
+          <p class="text-sm md:text-base text-base-content/80">
+            Rooms are intentionally short‑lived. When people stop posting, a room becomes
+            <span class="font-semibold">closed</span>. It may still appear for a while in the “Closed rooms” and
+            “Outcome notes” sections so others can see what was discussed, but it no longer accepts new messages.
+          </p>
+          <p class="text-sm md:text-base text-base-content/80">
+            The focus is on the live experience and on a few shared conclusions, not on building a permanent archive of
+            everything that was said.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

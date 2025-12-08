@@ -47,12 +47,20 @@ app.get('/room', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/room.html'));
 });
 
+app.get('/room-summary', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/room-summary.html'));
+});
+
 app.get('/what', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/what.html'));
 });
 
 app.get('/why', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/why.html'));
+});
+
+app.get('/how', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/how.html'));
 });
 
 app.get('/manifesto', (req, res) => {

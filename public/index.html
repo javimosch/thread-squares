@@ -20,6 +20,7 @@
         <nav class="flex gap-4 text-sm mt-1 md:mt-0">
           <a href="/what" class="link link-hover">What</a>
           <a href="/why" class="link link-hover">Why</a>
+          <a href="/how" class="link link-hover">How</a>
           <a href="/manifesto" class="link link-hover">Manifesto</a>
         </nav>
       </div>
@@ -107,12 +108,12 @@
               </div>
 
               <div v-else class="space-y-2 text-sm">
-                <div
+                <a
                   v-for="outcome in outcomeFeed"
                   :key="outcome.id"
-                  class="card bg-base-200 hover:bg-base-300 transition-colors cursor-pointer"
+                  :href="'/room-summary?id=' + outcome.roomId"
+                  class="card bg-base-200 hover:bg-base-300 transition-colors cursor-pointer block"
                   :title="outcome.summary"
-                  @click="window.location.href = '/room?id=' + outcome.roomId + '&spectate=1'"
                 >
                   <div class="card-body py-3 px-3 md:px-4">
                     <p class="text-base-content/90 line-clamp-2">
@@ -140,7 +141,7 @@
                       <span class="badge badge-ghost badge-xs" v-else>Closed room</span>
                     </div>
                   </div>
-                </div>
+                </a>
               </div>
 
               <div class="mt-3 flex justify-center">
