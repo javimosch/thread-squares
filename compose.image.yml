@@ -16,4 +16,3 @@ services:
       - ./:/app/data
       - /app/node_modules
     restart: unless-stopped
-s
