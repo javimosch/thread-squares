@@ -1,0 +1,15 @@
+http:
+  routers:
+    thread_squares:
+      entryPoints:
+        - https
+      service: thread_squares
+      rule: Host(`threadsquares.coolify.intrane.fr`)
+      tls:
+        certresolver: letsencrypt
+  services:
+    thread_squares:
+      loadBalancer:
+        servers:
+          -
+            url: 'http://thread_squares:3000'
