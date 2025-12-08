@@ -204,7 +204,6 @@ createApp({
     };
 
     const closeFeedbackModal = () => {
-      if (submittingFeedback.value) return;
       isFeedbackOpen.value = false;
       feedbackMessage.value = '';
     };
@@ -226,10 +225,10 @@ createApp({
           throw new Error(data.error || 'Failed to send feedback');
         }
 
+        // Success: close modal and show a short-lived toast
         closeFeedbackModal();
-        feedbackSuccess.value = 'Thanks for your feedback  it\'s been sent.';
+        feedbackSuccess.value = "Thanks for your feedback, it's been sent.";
 
-        // Auto-hide success toast after a short delay
         setTimeout(() => {
           if (feedbackSuccess.value) {
             feedbackSuccess.value = '';
