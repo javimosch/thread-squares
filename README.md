@@ -30,6 +30,21 @@ The app is intentionally small and composable: no build tools, one HTML per view
 
 ---
 
+## Future: decentralized global feed
+
+Stancio is designed to stay small and self-hostable, but a future iteration aims to support a
+**decentralized, multi-instance outcome feed**:
+
+- Multiple independent Stancio instances opt in to share public outcome notes.
+- Each instance can pull and merge outcomes from a configured set of peers.
+- The home outcome feed can then show a wider, cross-instance view while each community keeps
+  control over its own rooms and moderation.
+
+This is intentionally not implemented yet, but the high-level design is captured in
+`docs/plans/decentralized-feed-plan.md`.
+
+---
+
 ## Running locally
 
 Requirements:
