@@ -22,7 +22,6 @@ createApp({
     const loading = ref(true);
     const creating = ref(false);
     const newTopic = ref('');
-    const visibility = ref('unlisted');
     const roomCode = ref('');
     const error = ref('');
 
@@ -175,8 +174,7 @@ createApp({
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ 
-            topic: newTopic.value.trim(),
-            visibility: visibility.value
+            topic: newTopic.value.trim()
           })
         });
         
@@ -233,7 +231,6 @@ createApp({
       loading,
       creating,
       newTopic,
-      visibility,
       roomCode,
       error,
       loadFeed,

@@ -47,7 +47,7 @@ const listInactiveRooms = async (req, res, next) => {
 
 const createRoom = async (req, res, next) => {
   try {
-    const { topic, visibility = 'unlisted' } = req.body;
+    const { topic } = req.body;
     
     if (!topic || typeof topic !== 'string' || topic.trim().length === 0) {
       return res.status(400).json({ error: 'Topic is required' });
@@ -57,18 +57,14 @@ const createRoom = async (req, res, next) => {
       return res.status(400).json({ error: 'Topic must be 100 characters or less' });
     }
     
-    if (!['public', 'unlisted'].includes(visibility)) {
-      return res.status(400).json({ error: 'Invalid visibility' });
-    }
-    
+    // All new rooms are public; unlisted rooms are deprecated.
+    const visibility = 'public';
     const room = await roomService.createRoom(topic, visibility);
     
     // Auto-assign bots to public rooms
     let assignedBots = [];
-    if (visibility === 'public') {
-      const botCount = parseInt(process.env.BOT_AUTO_ASSIGN_COUNT) || 2;
-      assignedBots = await autoAssignBotsToRoom(room._id, botCount);
-    }
+    const botCount = parseInt(process.env.BOT_AUTO_ASSIGN_COUNT) || 2;
+    assignedBots = await autoAssignBotsToRoom(room._id, botCount);
     
     res.status(201).json({
       id: room._id,

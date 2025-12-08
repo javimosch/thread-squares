@@ -18,7 +18,7 @@ const roomSchema = new mongoose.Schema({
   visibility: {
     type: String,
     enum: ['public', 'unlisted'],
-    default: 'unlisted'
+    default: 'public'
   },
   onlineCount: {
     type: Number,

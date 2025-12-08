@@ -59,7 +59,7 @@ async function seedRooms(count = 200) {
 
   for (let i = 0; i < count; i++) {
     const id = nanoid();
-    const visibility = Math.random() < 0.6 ? 'public' : 'unlisted';
+    const visibility = 'public';
 
     // 80% of rooms in last 24h, 20% older (to test that they don\'t appear in 24h stats)
     const isRecent = Math.random() < 0.8;
