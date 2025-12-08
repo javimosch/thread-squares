@@ -2,6 +2,7 @@ const OpenAI = require('openai');
 const Message = require('../models/Message');
 const Room = require('../models/Room');
 const { getBotMemoryForRoom, updateBotMemory } = require('./botService');
+const { buildCappedPromptFromLines, getMaxInputTokens } = require('../utils/tokenGuard');
 
 let openai = null;
 
@@ -35,12 +36,12 @@ const generateBotResponse = async (bot, roomId) => {
   
   // Get bot's memory for this room
   const memory = await getBotMemoryForRoom(bot._id, roomId);
-  
-  const messagesContext = recentMessages.length > 0
-    ? recentMessages.map(m => `${m.nickname}: ${m.content}`).join('\n')
-    : 'No messages yet.';
-  
-  const prompt = `You are ${bot.name}, a participant in an anonymous discussion room.
+
+  const messageLines = recentMessages.length > 0
+    ? recentMessages.map(m => `${m.nickname}: ${m.content}`)
+    : ['No messages yet.'];
+
+  const basePrompt = `You are ${bot.name}, a participant in an anonymous discussion room.
 
 Personality: ${bot.persona.style}
 Tone: ${bot.persona.tone}
@@ -51,8 +52,16 @@ Room topic: ${room.topic}
 
 Your memory of this conversation: ${memory || 'No prior context - this is new to you.'}
 
-Recent messages:
-${messagesContext}
+`; 
+
+  const { prompt } = buildCappedPromptFromLines(
+    basePrompt,
+    messageLines,
+    getMaxInputTokens(),
+    'Recent messages:\n'
+  );
+
+  const fullPrompt = `${prompt}
 
 There are also other AI participants in this room, each with their own name. People and bots can mention each other using @Name, and @all to invite several bots.
 
@@ -74,7 +83,7 @@ You MUST respond with ONLY a single valid JSON object, no markdown, no code fenc
       model: process.env.AI_MODEL || 'openai/gpt-3.5-turbo',
       messages: [
         { role: 'system', content: 'You are a helpful AI that responds only with valid JSON.' },
-        { role: 'user', content: prompt }
+        { role: 'user', content: fullPrompt }
       ],
       max_tokens: 100,
       temperature: 0.8
@@ -123,17 +132,20 @@ const updateBotRoomMemory = async (bot, roomId) => {
   if (messages.length < 3) return; // Not enough context
   
   const recentMessages = messages.reverse();
-  const messagesContext = recentMessages
-    .map(m => `${m.nickname}: ${m.content}`)
-    .join('\n');
-  
-  const prompt = `Summarize this conversation in 2-3 short sentences for future reference.
+  const messageLines = recentMessages
+    .map(m => `${m.nickname}: ${m.content}`);
+
+  const basePrompt = `Summarize this conversation in 2-3 short sentences for future reference.
 Topic: ${room.topic}
 
-Messages:
-${messagesContext}
+`;
 
-Respond with just the summary text, no JSON.`;
+  const { prompt } = buildCappedPromptFromLines(
+    basePrompt,
+    messageLines,
+    getMaxInputTokens(),
+    'Messages:\n'
+  );
 
   try {
     const response = await client.chat.completions.create({
